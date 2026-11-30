@@ -184,6 +184,8 @@ impl PartnerWalletPort for PartnerAccountWalletAdapter {
                 account_purpose: Some(PARTNER_SETTLEMENT_PURPOSE.to_owned()),
                 expires_at: None,
                 reversed_ledger_id: None,
+                fencing_key: None,
+                fence_resource_id: None,
             };
             let ledger = self
                 .store
@@ -235,6 +237,8 @@ impl PartnerWalletPort for PartnerAccountWalletAdapter {
                 account_purpose: Some(PARTNER_SETTLEMENT_PURPOSE.to_owned()),
                 expires_at: None,
                 reversed_ledger_id: None,
+                fencing_key: None,
+                fence_resource_id: None,
             };
             let ledger = self
                 .store
