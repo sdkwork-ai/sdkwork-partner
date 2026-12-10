@@ -18,7 +18,7 @@ export interface AdminPartnerApplicationItem {
   /** Invite code submitted with the application (original input). */
   inviteCode: string;
   /** Inviter partner id locked at submit time (null = no invite code). */
-  inviterPartnerId: string | null;
+  inviterPartnerId: string;
   /** Business introduction. */
   businessIntro: string;
   /** Application status. */
@@ -26,11 +26,11 @@ export interface AdminPartnerApplicationItem {
   /** Review comment (approval note or rejection reason). */
   reviewComment: string;
   /** Reviewer user id (null = not reviewed yet). */
-  reviewerUserId: string | null;
+  reviewerUserId: string;
   /** Review timestamp. */
   reviewedAt?: string | null;
   /** Partner record created on approval (closed loop reference). */
-  approvedPartnerId: string | null;
+  approvedPartnerId: string;
   /** Created timestamp. */
   createdAt: string;
   /** Updated timestamp. */
@@ -39,4 +39,14 @@ export interface AdminPartnerApplicationItem {
   inviterPartnerName: string;
   /** Inviter partner level number (null when the application carried no invite code). */
   inviterLevelNo: number | null;
+  /** Organization legal name captured at apply time. */
+  organizationName?: string;
+  /** Unified social credit code captured at apply time. */
+  unifiedSocialCreditCode?: string;
+  /** Legal representative captured at apply time. */
+  legalRepresentative?: string;
+  /** Registered address captured at apply time. */
+  registeredAddress?: string;
+  /** Business license URL captured at apply time. */
+  businessLicenseUrl?: string;
 }

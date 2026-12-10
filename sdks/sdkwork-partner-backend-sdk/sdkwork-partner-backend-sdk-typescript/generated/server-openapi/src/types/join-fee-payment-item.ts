@@ -14,7 +14,7 @@ export interface JoinFeePaymentItem {
   /** Paid timestamp. */
   paidAt?: string | null;
   /** Operator id that recorded the payment. */
-  paidBy?: string | null;
+  paidBy?: string;
   /** Remark. */
   remark: string;
   /** Created timestamp. */

@@ -17,4 +17,6 @@ export interface PartnerLevelItem {
   sortOrder: number;
   /** Structured benefit (权益) ladder entries granted by this level. */
   benefits: { code: string; name: string; value?: string; sort?: number; }[];
+  /** True when this level only accepts organization partners (L4-L7 franchisee tiers). */
+  requiresOrganization: boolean;
 }

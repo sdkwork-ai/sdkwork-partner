@@ -8,7 +8,22 @@
 pub const SELECT_PARTNER_BY_ID: &str = r#"
 SELECT p.id, p.uuid, p.name, p.contact_name, p.phone, p.email, p.level_no,
        p.parent_partner_id, p.user_account_id, p.status, p.join_fee_amount::text,
-       p.join_fee_status, p.joined_at, p.owner_id, p.remark, p.created_at, p.updated_at
+       p.join_fee_status, p.joined_at, p.owner_id, p.remark,
+       p.subject_type, p.organization_name, p.unified_social_credit_code,
+       p.legal_representative, p.registered_address, p.business_license_url,
+       p.created_at, p.updated_at,
+       COALESCE((
+           SELECT string_agg(
+                      t.level || ':' || COALESCE(NULLIF(t.city_name, ''), NULLIF(t.province_name, ''), '全国'),
+                      ', ' ORDER BY t.level
+                  )
+           FROM partner_territory t
+           WHERE t.tenant_id = p.tenant_id
+             AND t.organization_id = p.organization_id
+             AND t.partner_id = p.id
+             AND t.deleted_at IS NULL
+             AND t.status = 'ACTIVE'
+       ), '') AS territory_summary
 FROM partner_partner p
 WHERE p.tenant_id = $1 AND p.organization_id = $2 AND p.id = $3 AND p.deleted_at IS NULL
 "#;
@@ -19,8 +34,12 @@ pub const INSERT_PARTNER: &str = r#"
 INSERT INTO partner_partner
     (id, uuid, tenant_id, organization_id, name, contact_name, phone, email,
      level_no, parent_partner_id, user_account_id, status, join_fee_amount,
-     join_fee_status, joined_at, owner_id, remark, invite_code)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::numeric, $14, $15, $16, $17, $18)
+     join_fee_status, joined_at, owner_id, remark, invite_code,
+     subject_type, organization_name, unified_social_credit_code,
+     legal_representative, registered_address, business_license_url)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13::numeric, $14, $15, $16, $17, $18,
+        $19, $20, $21, $22, $23, $24, $25, $26::timestamptz, $27::timestamptz,
+        $28::timestamptz, $29, $30)
 "#;
 
 /// Count the descendants of a partner (recursive walk over `parent_partner_id`).
@@ -51,13 +70,30 @@ WHERE p.tenant_id = $1 AND p.organization_id = $2 AND p.deleted_at IS NULL
   AND ($6::timestamptz IS NULL OR p.created_at >= $6::timestamptz)
   AND ($7::timestamptz IS NULL OR p.created_at < $7::timestamptz)
   AND ($8::text IS NULL OR p.join_fee_status = $8)
+  AND ($9::integer IS NULL OR p.level_no >= $9)
+  AND ($10::text IS NULL OR p.subject_type = $10)
 "#;
 
 /// List partners (list query with filters, ordered).
 pub const LIST_PARTNERS: &str = r#"
 SELECT p.id, p.uuid, p.name, p.contact_name, p.phone, p.email, p.level_no,
        p.parent_partner_id, p.user_account_id, p.status, p.join_fee_amount::text,
-       p.join_fee_status, p.joined_at, p.owner_id, p.remark, p.created_at, p.updated_at
+       p.join_fee_status, p.joined_at, p.owner_id, p.remark,
+       p.subject_type, p.organization_name, p.unified_social_credit_code,
+       p.legal_representative, p.registered_address, p.business_license_url,
+       p.created_at, p.updated_at,
+       COALESCE((
+           SELECT string_agg(
+                      t.level || ':' || COALESCE(NULLIF(t.city_name, ''), NULLIF(t.province_name, ''), '全国'),
+                      ', ' ORDER BY t.level
+                  )
+           FROM partner_territory t
+           WHERE t.tenant_id = p.tenant_id
+             AND t.organization_id = p.organization_id
+             AND t.partner_id = p.id
+             AND t.deleted_at IS NULL
+             AND t.status = 'ACTIVE'
+       ), '') AS territory_summary
 FROM partner_partner p
 WHERE p.tenant_id = $1 AND p.organization_id = $2 AND p.deleted_at IS NULL
   AND ($3::text IS NULL OR p.status = $3)
@@ -66,8 +102,10 @@ WHERE p.tenant_id = $1 AND p.organization_id = $2 AND p.deleted_at IS NULL
   AND ($6::timestamptz IS NULL OR p.created_at >= $6::timestamptz)
   AND ($7::timestamptz IS NULL OR p.created_at < $7::timestamptz)
   AND ($8::text IS NULL OR p.join_fee_status = $8)
+  AND ($9::integer IS NULL OR p.level_no >= $9)
+  AND ($10::text IS NULL OR p.subject_type = $10)
 ORDER BY p.created_at DESC, p.id DESC
-LIMIT $9 OFFSET $10
+LIMIT $10 OFFSET $11
 "#;
 
 /// Recursive ancestor chain (self first, then parents upward) with level
@@ -248,13 +286,19 @@ pub const INSERT_PARTNER_APPLICATION: &str = r#"
 INSERT INTO partner_application
     (id, uuid, tenant_id, organization_id, applicant_user_id, applicant_type,
      subject_name, contact_name, contact_phone, contact_email, target_level_no,
-     invite_code, inviter_partner_id, business_intro, status)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'SUBMITTED')
+     invite_code, inviter_partner_id, business_intro,
+     organization_name, unified_social_credit_code, legal_representative,
+     registered_address, business_license_url, status)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
+        $15, $16, $17, $18, $19, 'SUBMITTED')
 "#;
 
 /// Select a partner join application by id (tenant-scoped).
 pub const SELECT_PARTNER_APPLICATION_BY_ID: &str = r#"
-SELECT a.id, a.uuid, a.applicant_type, a.subject_name, a.contact_name, a.contact_phone,
+SELECT a.id, a.uuid, a.applicant_type, a.subject_name,
+       a.organization_name, a.unified_social_credit_code, a.legal_representative,
+       a.registered_address, a.business_license_url,
+       a.contact_name, a.contact_phone,
        a.contact_email, a.target_level_no, a.invite_code, a.inviter_partner_id,
        a.business_intro, a.status, a.review_comment, a.reviewer_user_id, a.reviewed_at,
        a.approved_partner_id, a.created_at, a.updated_at,
@@ -269,7 +313,10 @@ WHERE a.tenant_id = $1 AND a.organization_id = $2 AND a.id = $3 AND a.deleted_at
 /// serializes concurrent reviews so an application can never be both approved
 /// and rejected.
 pub const SELECT_PARTNER_APPLICATION_BY_ID_FOR_UPDATE: &str = r#"
-SELECT a.id, a.uuid, a.applicant_type, a.subject_name, a.contact_name, a.contact_phone,
+SELECT a.id, a.uuid, a.applicant_type, a.subject_name,
+       a.organization_name, a.unified_social_credit_code, a.legal_representative,
+       a.registered_address, a.business_license_url,
+       a.contact_name, a.contact_phone,
        a.contact_email, a.target_level_no, a.invite_code, a.inviter_partner_id,
        a.business_intro, a.status, a.review_comment, a.reviewer_user_id, a.reviewed_at,
        a.approved_partner_id, a.created_at, a.updated_at,
@@ -290,7 +337,10 @@ WHERE a.tenant_id = $1 AND a.organization_id = $2 AND a.applicant_user_id = $3
 
 /// List the applicant's own join applications, newest first.
 pub const SELECT_APPLICATIONS_BY_USER: &str = r#"
-SELECT a.id, a.uuid, a.applicant_type, a.subject_name, a.contact_name, a.contact_phone,
+SELECT a.id, a.uuid, a.applicant_type, a.subject_name,
+       a.organization_name, a.unified_social_credit_code, a.legal_representative,
+       a.registered_address, a.business_license_url,
+       a.contact_name, a.contact_phone,
        a.contact_email, a.target_level_no, a.invite_code, a.inviter_partner_id,
        a.business_intro, a.status, a.review_comment, a.reviewer_user_id, a.reviewed_at,
        a.approved_partner_id, a.created_at, a.updated_at
@@ -315,7 +365,10 @@ WHERE a.tenant_id = $1 AND a.organization_id = $2 AND a.deleted_at IS NULL
 
 /// List join applications for the admin review queue, newest first.
 pub const SELECT_APPLICATIONS_BY_FILTERS: &str = r#"
-SELECT a.id, a.uuid, a.applicant_type, a.subject_name, a.contact_name, a.contact_phone,
+SELECT a.id, a.uuid, a.applicant_type, a.subject_name,
+       a.organization_name, a.unified_social_credit_code, a.legal_representative,
+       a.registered_address, a.business_license_url,
+       a.contact_name, a.contact_phone,
        a.contact_email, a.target_level_no, a.invite_code, a.inviter_partner_id,
        a.business_intro, a.status, a.review_comment, a.reviewer_user_id, a.reviewed_at,
        a.approved_partner_id, a.created_at, a.updated_at,

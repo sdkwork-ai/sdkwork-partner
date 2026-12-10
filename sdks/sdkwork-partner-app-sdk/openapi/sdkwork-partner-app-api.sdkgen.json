@@ -1373,6 +1373,26 @@
           "businessIntro": {
             "type": "string",
             "description": "Optional business introduction."
+          },
+          "organizationName": {
+            "type": "string",
+            "description": "Organization legal name; required for organization applicants."
+          },
+          "unifiedSocialCreditCode": {
+            "type": "string",
+            "description": "Unified social credit code (18 characters)."
+          },
+          "legalRepresentative": {
+            "type": "string",
+            "description": "Legal representative."
+          },
+          "registeredAddress": {
+            "type": "string",
+            "description": "Registered address."
+          },
+          "businessLicenseUrl": {
+            "type": "string",
+            "description": "Business license document URL."
           }
         }
       },
@@ -1485,6 +1505,26 @@
             "type": "string",
             "description": "Updated timestamp.",
             "format": "date-time"
+          },
+          "organizationName": {
+            "type": "string",
+            "description": "Organization legal name; required for organization applicants."
+          },
+          "unifiedSocialCreditCode": {
+            "type": "string",
+            "description": "Unified social credit code (18 characters)."
+          },
+          "legalRepresentative": {
+            "type": "string",
+            "description": "Legal representative."
+          },
+          "registeredAddress": {
+            "type": "string",
+            "description": "Registered address."
+          },
+          "businessLicenseUrl": {
+            "type": "string",
+            "description": "Business license document URL."
           }
         }
       },

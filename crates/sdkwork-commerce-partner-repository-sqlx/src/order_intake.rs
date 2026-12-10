@@ -50,7 +50,9 @@ pub async fn record_order_commission_event(
 ) -> Result<i64, CommerceServiceError> {
     let order_ref = order_ref.trim();
     if order_ref.is_empty() {
-        return Err(CommerceServiceError::validation("order reference is required"));
+        return Err(CommerceServiceError::validation(
+            "order reference is required",
+        ));
     }
     if order_ref.len() > 128 {
         return Err(CommerceServiceError::validation(
@@ -115,7 +117,9 @@ pub async fn record_and_settle_order_commission(
     let subject = PartnerAdminSubject::new(tenant_id, organization_id, 0)
         .map_err(CommerceServiceError::validation)?;
     let command = RunCommissionSettlementCommand::new(settle_limit.max(1))?;
-    let outcome = repository.run_commission_settlement(command, &subject).await?;
+    let outcome = repository
+        .run_commission_settlement(command, &subject)
+        .await?;
     Ok((event_id, outcome))
 }
 
@@ -133,66 +137,36 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_blank_order_reference() {
-        let error = record_order_commission_event(
-            &lazy_pool(),
-            1,
-            0,
-            "   ",
-            7,
-            1_000,
-            Utc::now(),
-        )
-        .await
-        .expect_err("blank reference must be rejected");
+        let error = record_order_commission_event(&lazy_pool(), 1, 0, "   ", 7, 1_000, Utc::now())
+            .await
+            .expect_err("blank reference must be rejected");
         assert_eq!(error.code(), "validation");
     }
 
     #[tokio::test]
     async fn rejects_non_positive_customer() {
-        let error = record_order_commission_event(
-            &lazy_pool(),
-            1,
-            0,
-            "order-1",
-            0,
-            1_000,
-            Utc::now(),
-        )
-        .await
-        .expect_err("customer must be positive");
+        let error =
+            record_order_commission_event(&lazy_pool(), 1, 0, "order-1", 0, 1_000, Utc::now())
+                .await
+                .expect_err("customer must be positive");
         assert_eq!(error.code(), "validation");
     }
 
     #[tokio::test]
     async fn rejects_negative_revenue() {
-        let error = record_order_commission_event(
-            &lazy_pool(),
-            1,
-            0,
-            "order-1",
-            7,
-            -1,
-            Utc::now(),
-        )
-        .await
-        .expect_err("negative revenue must be rejected");
+        let error = record_order_commission_event(&lazy_pool(), 1, 0, "order-1", 7, -1, Utc::now())
+            .await
+            .expect_err("negative revenue must be rejected");
         assert_eq!(error.code(), "validation");
     }
 
     #[tokio::test]
     async fn rejects_overlong_order_reference() {
         let reference = "x".repeat(129);
-        let error = record_order_commission_event(
-            &lazy_pool(),
-            1,
-            0,
-            &reference,
-            7,
-            1_000,
-            Utc::now(),
-        )
-        .await
-        .expect_err("reference must be bounded");
+        let error =
+            record_order_commission_event(&lazy_pool(), 1, 0, &reference, 7, 1_000, Utc::now())
+                .await
+                .expect_err("reference must be bounded");
         assert_eq!(error.code(), "validation");
     }
 }

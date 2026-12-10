@@ -12,7 +12,7 @@
   "generatedFiles": [
     {
       "path": "bin/publish-core.mjs",
-      "sha256": "a47e95119bf3eafcbcb2102f7024c147f967924e4e3f343d1a29effb4b6765df"
+      "sha256": "6c2553df857f332f1a19e552f24b3320632d898eea5bd7a75fa5dc13a84b141b"
     },
     {
       "path": "bin/publish.ps1",
@@ -44,7 +44,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "e935862493a4da3f2adede7dc8e0f8fb876e9999de99c8ca575b042551690d14"
+      "sha256": "58d08c2bc34de0901e9095dcf83a5dac475cbc7f1fd61b07dcce5e03b92de378"
     },
     {
       "path": "sdkwork-sdk.json",
@@ -64,7 +64,7 @@
     },
     {
       "path": "src/api/partners.ts",
-      "sha256": "9e766a4bcc984b23512a60d1fc1e04b9638a3bb12c8d5bd572bf3f9c64cbecb7"
+      "sha256": "4b453ab1b823050c8879334f7f684a0ae321368b316fbeb81cb8f96ae1c5e74e"
     },
     {
       "path": "src/api/paths.ts",
@@ -76,7 +76,7 @@
     },
     {
       "path": "src/http/client.ts",
-      "sha256": "bab0f740731f04f1f6e3c591cba91b1577f0ca521054d187755f437925d3dc6d"
+      "sha256": "f1ea217a297c06829738cc98bb177cd4427b0e5c647dab6accf2047134ce9765"
     },
     {
       "path": "src/http/index.ts",
@@ -115,6 +115,10 @@
       "sha256": "bce7aea12919a410fe8e3b09fef1a4817bd59bad40fc4ea99014a5df8b01e9ac"
     },
     {
+      "path": "src/types/admin-partner-agreement-request.ts",
+      "sha256": "9d6291875ba1c6b3743c24a222b19491287de47baa43efb3daf0e9d43d6109b2"
+    },
+    {
       "path": "src/types/admin-partner-application-approve-request.ts",
       "sha256": "b9e8145a6409d6c13d737a6558eaff905c2dba9d0fad32d759b98f50269be1b9"
     },
@@ -124,7 +128,7 @@
     },
     {
       "path": "src/types/admin-partner-application-item.ts",
-      "sha256": "5d80d0f629835ac54482e539634d26d7d65fcb0510ebc0d9bbb4416afe604436"
+      "sha256": "06dee5cd4a049b68d11d6f9252422d8fea8fef09be4ef36ed640eb53fe38734d"
     },
     {
       "path": "src/types/admin-partner-application-list-envelope.ts",
@@ -140,7 +144,11 @@
     },
     {
       "path": "src/types/admin-partner-create-request.ts",
-      "sha256": "edd11105dd916b94ed43f95d61f4e8cdc49c3ad2537ac63b8f49ce4341d35da9"
+      "sha256": "ef957cd21a1db726633941db8b5e530d34058f6232fda5fe7cb211a8c126ea6a"
+    },
+    {
+      "path": "src/types/admin-partner-deposit-entry-request.ts",
+      "sha256": "fb5030e5dd0f277e8e49ed178f2be70b9ede322711222b7dc7abfe1658943bfc"
     },
     {
       "path": "src/types/admin-partner-level-create-request.ts",
@@ -151,8 +159,16 @@
       "sha256": "94d2b6f25f3bf7b560efe6065530000835d311d7eced2dd8e54831a574c9e829"
     },
     {
+      "path": "src/types/admin-partner-territory-create-request.ts",
+      "sha256": "c8a2ddcdea3e716865be42ce99d90ab0653a0b3fdcadda087b1588f29c759fb5"
+    },
+    {
+      "path": "src/types/admin-partner-territory-update-request.ts",
+      "sha256": "687b838c0728875b65d9394f3cab01ecc3dd960f97dc29f999459525ca6f3eab"
+    },
+    {
       "path": "src/types/admin-partner-update-request.ts",
-      "sha256": "60254cd5bb29b53a703c8d770671e2dddcdc15c29b41ccf6c8d31d3e1a06fd11"
+      "sha256": "7816302b446133ce9af62b80b7830f905a19227f60fd6729de9e39ef0a42594d"
     },
     {
       "path": "src/types/admin-settlement-run-request.ts",
@@ -208,7 +224,7 @@
     },
     {
       "path": "src/types/customer-binding-item.ts",
-      "sha256": "ea964aab19ef9a43639808c71cdd0dcdef22a1705b2b549db9049a8911d29bfc"
+      "sha256": "b0e1ffccaa3cec8790727eaf280aeb7d84444db1c627b26fc4cab47b191f22e8"
     },
     {
       "path": "src/types/customer-binding-list-envelope.ts",
@@ -220,7 +236,7 @@
     },
     {
       "path": "src/types/index.ts",
-      "sha256": "c0ef885c90738bd614bc25663cc71414edc5789fac33fe987a453f36b23e4203"
+      "sha256": "1d78e25bab00a776e1fb8734d8aea5644f5ee441d377b8e4b3467ceb9e6c58c4"
     },
     {
       "path": "src/types/join-fee-payment-item-envelope.ts",
@@ -228,7 +244,7 @@
     },
     {
       "path": "src/types/join-fee-payment-item.ts",
-      "sha256": "9f492796833734c2eab09f01ebcb8be2611affda7b687e466828a69a29c8de05"
+      "sha256": "016b5cd465e302c5f9937a0576fb6cd27984533116aac31ce09a6ff7861e6a15"
     },
     {
       "path": "src/types/join-fee-payment-list-envelope.ts",
@@ -240,7 +256,7 @@
     },
     {
       "path": "src/types/ledger-entry-item.ts",
-      "sha256": "b76a50c79b06e6c3bf34fe1181506546b14a579bc17b7754470e986b26cdc746"
+      "sha256": "238991d7525b49669e4424de377981c633f111d438aee86be11d824d9883facd"
     },
     {
       "path": "src/types/ledger-entry-list-envelope.ts",
@@ -255,6 +271,18 @@
       "sha256": "0fd949c0f289e1c5e1162f5fbe4b185dcb57cb50b41403da913726f79145ce61"
     },
     {
+      "path": "src/types/partner-agreement-item-envelope.ts",
+      "sha256": "f72da0365d0d9957b82a131c97532dba6c0cc65fcb59754a4e8c8afaf87db102"
+    },
+    {
+      "path": "src/types/partner-agreement-item.ts",
+      "sha256": "41a52dcb0dbd6d837a4153d7f8b0c9d5f86545e94843a2f1b66262d0c1c49ac8"
+    },
+    {
+      "path": "src/types/partner-agreement-list-envelope.ts",
+      "sha256": "d0f56388f9dcceadfb04e34d4cc124b87a6b76f0dec40b21d0800eb34c2d2cfc"
+    },
+    {
       "path": "src/types/partner-ancestor-item.ts",
       "sha256": "3f32a34a944d29965ddcb210f11028c77bd2156172e4f7334dc0b6358c833399"
     },
@@ -263,12 +291,32 @@
       "sha256": "12362db8145e280727a58925784a02e75574300d090eb2370816a80ec370562f"
     },
     {
+      "path": "src/types/partner-deposit-balance-envelope.ts",
+      "sha256": "c7f1dc4980035a844d23eae7ea8d7d4e45e043937b1d6a2e111d251e812cddc6"
+    },
+    {
+      "path": "src/types/partner-deposit-balance-item.ts",
+      "sha256": "99aa1c25ec4e7eac16a8f5607ff64623737883aec88137a4cdee50ba85e8467a"
+    },
+    {
+      "path": "src/types/partner-deposit-entry-item.ts",
+      "sha256": "a86247700cdc51b50b17ffb428b4f256aac5c3e052adb9005ee8b556a28934d4"
+    },
+    {
+      "path": "src/types/partner-deposit-item-envelope.ts",
+      "sha256": "92157035bb013ce645579c06f1120995b0f37cb0646a0567653ba90b5f0370f1"
+    },
+    {
+      "path": "src/types/partner-deposit-list-envelope.ts",
+      "sha256": "14d0446f700a2fc96bc8dca3f9a13ef38d2ff8347ce8473ec6adc4f70db330ff"
+    },
+    {
       "path": "src/types/partner-item-envelope.ts",
       "sha256": "ffe61e2de4d6f985164b0509b08504d0820a6028f1a8d80e845196de20085e26"
     },
     {
       "path": "src/types/partner-item.ts",
-      "sha256": "3aa2c56d20cc33c7e7f56db31d5a79cf004ef85467833d97d4148da1b548b4d8"
+      "sha256": "8a6e0af08d9a4282fcf628463b3010cb74fc2af0426135a97dd933eb17442cb6"
     },
     {
       "path": "src/types/partner-level-item-envelope.ts",
@@ -276,7 +324,7 @@
     },
     {
       "path": "src/types/partner-level-item.ts",
-      "sha256": "d637db0a14f28f33bf059b49e9350201ac649288dda7e43a6392643d4a78b55c"
+      "sha256": "d7a302f18cabb0d75ad151e7c718fafd13211153d76fbf940b73ad0d9045fb7f"
     },
     {
       "path": "src/types/partner-level-list-envelope.ts",
@@ -293,6 +341,18 @@
     {
       "path": "src/types/partner-stat-item.ts",
       "sha256": "9fdea0aaf0f5c5bf68165f84b97f29b136618facef2fc8a0c1b036644df6068b"
+    },
+    {
+      "path": "src/types/partner-territory-item-envelope.ts",
+      "sha256": "7b94a51443c67252ff75c0eea89f9a5e813f09fca2bd2ebefee1393452afd790"
+    },
+    {
+      "path": "src/types/partner-territory-item.ts",
+      "sha256": "8128f065881c35115781da78be0e7dcbb7a6ba011f36017224fe1741b94f413f"
+    },
+    {
+      "path": "src/types/partner-territory-list-envelope.ts",
+      "sha256": "f4f62afebb766fc0de44596cc885e2e6c4e97ddd434937b592f68eea95bbdf07"
     },
     {
       "path": "src/types/partner-tree-item.ts",
@@ -356,7 +416,7 @@
     },
     {
       "path": "src/types/withdrawal-item.ts",
-      "sha256": "5ec3bc13d402466742f4aab90ed4de6c5ef79228110b9ecb131f4c432f6f57d6"
+      "sha256": "42e5d05c76b2597e144dee06d15a4f05745ff60a9734d3bcb1254c9e8a5ec96d"
     },
     {
       "path": "src/types/withdrawal-list-envelope.ts",
@@ -364,7 +424,7 @@
     },
     {
       "path": "tsconfig.json",
-      "sha256": "7c8a6c2b00fb208ec28e1e6045194487d1b3e563d6c44cef4783fd4fe0e8ffad"
+      "sha256": "35f6f0baf03ca4245339f0a532b02c6b0c8e64d66852a2f77d38ae063b2024b8"
     }
   ],
   "scaffoldFiles": [

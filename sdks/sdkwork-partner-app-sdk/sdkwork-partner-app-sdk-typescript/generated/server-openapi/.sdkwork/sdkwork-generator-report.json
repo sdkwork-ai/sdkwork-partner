@@ -11,76 +11,32 @@
   "status": "ok",
   "mode": "apply",
   "hasChanges": true,
-  "hasDestructiveChanges": true,
-  "changeFingerprint": "87aa43ae000cd4bb9be466d42105011baa600b0220ed6bb3ce59f4ed107a96d8",
+  "hasDestructiveChanges": false,
+  "changeFingerprint": "c29cf2dcf0049d9a7c9a6d99d2821658243469681093004ac5acdfc4912216a5",
   "changeImpact": {
     "schemaVersion": 1,
     "areas": [
-      "api-surface",
       "models"
     ],
     "details": [
       {
-        "area": "api-surface",
-        "paths": [
-          "src/api/base.d.ts",
-          "src/api/center.d.ts",
-          "src/api/center.ts",
-          "src/api/index.d.ts",
-          "src/api/join.d.ts",
-          "src/api/paths.d.ts"
-        ]
-      },
-      {
         "area": "models",
         "paths": [
-          "src/types/common.d.ts",
-          "src/types/create-partner-withdrawal-request.d.ts",
-          "src/types/index.d.ts",
-          "src/types/index.ts",
-          "src/types/invite-code-validate-envelope.d.ts",
-          "src/types/invite-code-validate-item.d.ts",
-          "src/types/level-benefit-item.d.ts",
-          "src/types/page-info.d.ts",
-          "src/types/partner-center-envelope.d.ts",
-          "src/types/partner-center-item.d.ts",
-          "src/types/partner-commission-record-item.d.ts",
-          "src/types/partner-commission-record-list-envelope.d.ts",
-          "src/types/partner-customer-binding-create-request.ts",
-          "src/types/partner-customer-binding-item.ts",
-          "src/types/partner-customer-binding-response.ts",
-          "src/types/partner-join-application-item-envelope.d.ts",
-          "src/types/partner-join-application-item.d.ts",
-          "src/types/partner-join-application-list-envelope.d.ts",
-          "src/types/partner-join-application-submit-request.d.ts",
-          "src/types/partner-join-level-item.d.ts",
-          "src/types/partner-join-program-envelope.d.ts",
-          "src/types/partner-join-program-item.d.ts",
-          "src/types/partner-join-rules-item.d.ts",
-          "src/types/partner-team-list-envelope.d.ts",
-          "src/types/partner-team-member-item.d.ts",
-          "src/types/partner-withdrawal-envelope.d.ts",
-          "src/types/partner-withdrawal-item.d.ts",
-          "src/types/partner-withdrawal-list-envelope.d.ts",
-          "src/types/problem-detail.d.ts",
-          "src/types/sdk-work-api-response.d.ts"
+          "src/types/partner-join-application-submit-request.ts"
         ]
       }
     ],
     "requiresVerification": true,
-    "summary": "Detected impact areas: api-surface, models. Verification is required."
+    "summary": "Detected impact areas: models. Verification is required."
   },
   "executionDecision": {
     "schemaVersion": 1,
-    "riskLevel": "high",
+    "riskLevel": "medium",
     "nextAction": "verify",
     "requiresManualReview": false,
     "applyRequiresExpectedFingerprint": false,
     "summary": "Changes have been applied. Run the required verification plan now.",
     "reasons": [
-      "backed-up-generated-files",
-      "deleted-generated-files",
-      "manual-review-required",
       "verification-required"
     ]
   },
@@ -92,7 +48,7 @@
         "id": "verify-check",
         "title": "Unified package check",
         "required": true,
-        "rationale": "Validate the generated package with the unified publish helper. Triggered by: api-surface, models.",
+        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-app-sdk\\sdkwork-partner-app-sdk-typescript\\generated\\server-openapi",
         "command": "node",
         "args": [
@@ -110,7 +66,7 @@
         "id": "verify-build",
         "title": "Unified package build",
         "required": true,
-        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: api-surface, models.",
+        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-app-sdk\\sdkwork-partner-app-sdk-typescript\\generated\\server-openapi",
         "command": "node",
         "args": [
@@ -129,13 +85,13 @@
   "verificationPlan": {
     "shouldRun": true,
     "runPhase": "now",
-    "summary": "Detected impact areas: api-surface, models. Verification is required. Run the required verification commands now against the generated SDK output.",
+    "summary": "Detected impact areas: models. Verification is required. Run the required verification commands now against the generated SDK output.",
     "steps": [
       {
         "id": "check",
         "title": "Unified package check",
         "required": true,
-        "rationale": "Validate the generated package with the unified publish helper. Triggered by: api-surface, models.",
+        "rationale": "Validate the generated package with the unified publish helper. Triggered by: models.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-app-sdk\\sdkwork-partner-app-sdk-typescript\\generated\\server-openapi",
         "command": "node",
         "args": [
@@ -153,7 +109,7 @@
         "id": "build",
         "title": "Unified package build",
         "required": true,
-        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: api-surface, models.",
+        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models.",
         "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-app-sdk\\sdkwork-partner-app-sdk-typescript\\generated\\server-openapi",
         "command": "node",
         "args": [
@@ -192,21 +148,16 @@
   "syncSummary": {
     "dryRun": false,
     "controlPlaneEnabled": true,
-    "writtenFiles": 5,
+    "writtenFiles": 1,
     "skippedScaffoldFiles": 2,
-    "skippedUnchangedGeneratedFiles": 45,
-    "deletedGeneratedFiles": 31,
+    "skippedUnchangedGeneratedFiles": 49,
+    "deletedGeneratedFiles": 0,
     "changeSummaryPath": ".sdkwork/sdkwork-generator-changes.json",
-    "changeFingerprint": "87aa43ae000cd4bb9be466d42105011baa600b0220ed6bb3ce59f4ed107a96d8",
+    "changeFingerprint": "c29cf2dcf0049d9a7c9a6d99d2821658243469681093004ac5acdfc4912216a5",
     "changes": {
-      "createdGeneratedFiles": [
-        "src/types/partner-customer-binding-create-request.ts",
-        "src/types/partner-customer-binding-item.ts",
-        "src/types/partner-customer-binding-response.ts"
-      ],
+      "createdGeneratedFiles": [],
       "updatedGeneratedFiles": [
-        "src/api/center.ts",
-        "src/types/index.ts"
+        "src/types/partner-join-application-submit-request.ts"
       ],
       "unchangedGeneratedFiles": [
         "bin/publish-core.mjs",
@@ -220,6 +171,7 @@
         "README.md",
         "sdkwork-sdk.json",
         "src/api/base.ts",
+        "src/api/center.ts",
         "src/api/index.ts",
         "src/api/join.ts",
         "src/api/paths.ts",
@@ -230,6 +182,7 @@
         "src/sdk.ts",
         "src/types/common.ts",
         "src/types/create-partner-withdrawal-request.ts",
+        "src/types/index.ts",
         "src/types/invite-code-validate-envelope.ts",
         "src/types/invite-code-validate-item.ts",
         "src/types/level-benefit-item.ts",
@@ -238,10 +191,12 @@
         "src/types/partner-center-item.ts",
         "src/types/partner-commission-record-item.ts",
         "src/types/partner-commission-record-list-envelope.ts",
+        "src/types/partner-customer-binding-create-request.ts",
+        "src/types/partner-customer-binding-item.ts",
+        "src/types/partner-customer-binding-response.ts",
         "src/types/partner-join-application-item-envelope.ts",
         "src/types/partner-join-application-item.ts",
         "src/types/partner-join-application-list-envelope.ts",
-        "src/types/partner-join-application-submit-request.ts",
         "src/types/partner-join-level-item.ts",
         "src/types/partner-join-program-envelope.ts",
         "src/types/partner-join-program-item.ts",
@@ -255,145 +210,40 @@
         "src/types/sdk-work-api-response.ts",
         "tsconfig.json"
       ],
-      "deletedGeneratedFiles": [
-        "src/api/base.d.ts",
-        "src/api/center.d.ts",
-        "src/api/index.d.ts",
-        "src/api/join.d.ts",
-        "src/api/paths.d.ts",
-        "src/types/common.d.ts",
-        "src/types/create-partner-withdrawal-request.d.ts",
-        "src/types/index.d.ts",
-        "src/types/invite-code-validate-envelope.d.ts",
-        "src/types/invite-code-validate-item.d.ts",
-        "src/types/level-benefit-item.d.ts",
-        "src/types/page-info.d.ts",
-        "src/types/partner-center-envelope.d.ts",
-        "src/types/partner-center-item.d.ts",
-        "src/types/partner-commission-record-item.d.ts",
-        "src/types/partner-commission-record-list-envelope.d.ts",
-        "src/types/partner-join-application-item-envelope.d.ts",
-        "src/types/partner-join-application-item.d.ts",
-        "src/types/partner-join-application-list-envelope.d.ts",
-        "src/types/partner-join-application-submit-request.d.ts",
-        "src/types/partner-join-level-item.d.ts",
-        "src/types/partner-join-program-envelope.d.ts",
-        "src/types/partner-join-program-item.d.ts",
-        "src/types/partner-join-rules-item.d.ts",
-        "src/types/partner-team-list-envelope.d.ts",
-        "src/types/partner-team-member-item.d.ts",
-        "src/types/partner-withdrawal-envelope.d.ts",
-        "src/types/partner-withdrawal-item.d.ts",
-        "src/types/partner-withdrawal-list-envelope.d.ts",
-        "src/types/problem-detail.d.ts",
-        "src/types/sdk-work-api-response.d.ts"
-      ],
+      "deletedGeneratedFiles": [],
       "scaffoldedFiles": [],
       "preservedScaffoldFiles": [
         "custom/build-runtime.mjs",
         "custom/README.md"
       ],
-      "backedUpFiles": [
-        "src/api/base.d.ts",
-        "src/api/center.d.ts",
-        "src/api/index.d.ts",
-        "src/api/join.d.ts",
-        "src/api/paths.d.ts",
-        "src/types/common.d.ts",
-        "src/types/create-partner-withdrawal-request.d.ts",
-        "src/types/index.d.ts",
-        "src/types/invite-code-validate-envelope.d.ts",
-        "src/types/invite-code-validate-item.d.ts",
-        "src/types/level-benefit-item.d.ts",
-        "src/types/page-info.d.ts",
-        "src/types/partner-center-envelope.d.ts",
-        "src/types/partner-center-item.d.ts",
-        "src/types/partner-commission-record-item.d.ts",
-        "src/types/partner-commission-record-list-envelope.d.ts",
-        "src/types/partner-join-application-item-envelope.d.ts",
-        "src/types/partner-join-application-item.d.ts",
-        "src/types/partner-join-application-list-envelope.d.ts",
-        "src/types/partner-join-application-submit-request.d.ts",
-        "src/types/partner-join-level-item.d.ts",
-        "src/types/partner-join-program-envelope.d.ts",
-        "src/types/partner-join-program-item.d.ts",
-        "src/types/partner-join-rules-item.d.ts",
-        "src/types/partner-team-list-envelope.d.ts",
-        "src/types/partner-team-member-item.d.ts",
-        "src/types/partner-withdrawal-envelope.d.ts",
-        "src/types/partner-withdrawal-item.d.ts",
-        "src/types/partner-withdrawal-list-envelope.d.ts",
-        "src/types/problem-detail.d.ts",
-        "src/types/sdk-work-api-response.d.ts"
-      ]
+      "backedUpFiles": []
     },
     "impact": {
       "schemaVersion": 1,
       "areas": [
-        "api-surface",
         "models"
       ],
       "details": [
         {
-          "area": "api-surface",
-          "paths": [
-            "src/api/base.d.ts",
-            "src/api/center.d.ts",
-            "src/api/center.ts",
-            "src/api/index.d.ts",
-            "src/api/join.d.ts",
-            "src/api/paths.d.ts"
-          ]
-        },
-        {
           "area": "models",
           "paths": [
-            "src/types/common.d.ts",
-            "src/types/create-partner-withdrawal-request.d.ts",
-            "src/types/index.d.ts",
-            "src/types/index.ts",
-            "src/types/invite-code-validate-envelope.d.ts",
-            "src/types/invite-code-validate-item.d.ts",
-            "src/types/level-benefit-item.d.ts",
-            "src/types/page-info.d.ts",
-            "src/types/partner-center-envelope.d.ts",
-            "src/types/partner-center-item.d.ts",
-            "src/types/partner-commission-record-item.d.ts",
-            "src/types/partner-commission-record-list-envelope.d.ts",
-            "src/types/partner-customer-binding-create-request.ts",
-            "src/types/partner-customer-binding-item.ts",
-            "src/types/partner-customer-binding-response.ts",
-            "src/types/partner-join-application-item-envelope.d.ts",
-            "src/types/partner-join-application-item.d.ts",
-            "src/types/partner-join-application-list-envelope.d.ts",
-            "src/types/partner-join-application-submit-request.d.ts",
-            "src/types/partner-join-level-item.d.ts",
-            "src/types/partner-join-program-envelope.d.ts",
-            "src/types/partner-join-program-item.d.ts",
-            "src/types/partner-join-rules-item.d.ts",
-            "src/types/partner-team-list-envelope.d.ts",
-            "src/types/partner-team-member-item.d.ts",
-            "src/types/partner-withdrawal-envelope.d.ts",
-            "src/types/partner-withdrawal-item.d.ts",
-            "src/types/partner-withdrawal-list-envelope.d.ts",
-            "src/types/problem-detail.d.ts",
-            "src/types/sdk-work-api-response.d.ts"
+            "src/types/partner-join-application-submit-request.ts"
           ]
         }
       ],
       "requiresVerification": true,
-      "summary": "Detected impact areas: api-surface, models. Verification is required."
+      "summary": "Detected impact areas: models. Verification is required."
     },
     "verificationPlan": {
       "shouldRun": true,
       "runPhase": "now",
-      "summary": "Detected impact areas: api-surface, models. Verification is required. Run the required verification commands now against the generated SDK output.",
+      "summary": "Detected impact areas: models. Verification is required. Run the required verification commands now against the generated SDK output.",
       "steps": [
         {
           "id": "check",
           "title": "Unified package check",
           "required": true,
-          "rationale": "Validate the generated package with the unified publish helper. Triggered by: api-surface, models.",
+          "rationale": "Validate the generated package with the unified publish helper. Triggered by: models.",
           "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-app-sdk\\sdkwork-partner-app-sdk-typescript\\generated\\server-openapi",
           "command": "node",
           "args": [
@@ -411,7 +261,7 @@
           "id": "build",
           "title": "Unified package build",
           "required": true,
-          "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: api-surface, models.",
+          "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: models.",
           "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-app-sdk\\sdkwork-partner-app-sdk-typescript\\generated\\server-openapi",
           "command": "node",
           "args": [
@@ -429,51 +279,16 @@
     },
     "executionDecision": {
       "schemaVersion": 1,
-      "riskLevel": "high",
+      "riskLevel": "medium",
       "nextAction": "verify",
       "requiresManualReview": false,
       "applyRequiresExpectedFingerprint": false,
       "summary": "Changes have been applied. Run the required verification plan now.",
       "reasons": [
-        "backed-up-generated-files",
-        "deleted-generated-files",
-        "manual-review-required",
         "verification-required"
       ]
     },
-    "backedUpFiles": [
-      "src/api/base.d.ts",
-      "src/api/center.d.ts",
-      "src/api/index.d.ts",
-      "src/api/join.d.ts",
-      "src/api/paths.d.ts",
-      "src/types/common.d.ts",
-      "src/types/create-partner-withdrawal-request.d.ts",
-      "src/types/index.d.ts",
-      "src/types/invite-code-validate-envelope.d.ts",
-      "src/types/invite-code-validate-item.d.ts",
-      "src/types/level-benefit-item.d.ts",
-      "src/types/page-info.d.ts",
-      "src/types/partner-center-envelope.d.ts",
-      "src/types/partner-center-item.d.ts",
-      "src/types/partner-commission-record-item.d.ts",
-      "src/types/partner-commission-record-list-envelope.d.ts",
-      "src/types/partner-join-application-item-envelope.d.ts",
-      "src/types/partner-join-application-item.d.ts",
-      "src/types/partner-join-application-list-envelope.d.ts",
-      "src/types/partner-join-application-submit-request.d.ts",
-      "src/types/partner-join-level-item.d.ts",
-      "src/types/partner-join-program-envelope.d.ts",
-      "src/types/partner-join-program-item.d.ts",
-      "src/types/partner-join-rules-item.d.ts",
-      "src/types/partner-team-list-envelope.d.ts",
-      "src/types/partner-team-member-item.d.ts",
-      "src/types/partner-withdrawal-envelope.d.ts",
-      "src/types/partner-withdrawal-item.d.ts",
-      "src/types/partner-withdrawal-list-envelope.d.ts",
-      "src/types/problem-detail.d.ts",
-      "src/types/sdk-work-api-response.d.ts"
-    ],
+    "backedUpFiles": [],
     "preservedLegacyFiles": false
   }
 }

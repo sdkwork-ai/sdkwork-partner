@@ -6,11 +6,13 @@
 
 pub mod account_adapter;
 mod mapping;
-mod partner_admin_sql;
 pub mod order_intake;
+mod partner_admin_sql;
 pub mod partner_relation;
 pub mod postgres_partner_admin;
 pub mod postgres_partner_center;
+mod postgres_partner_p3;
+mod postgres_partner_territory;
 
 pub use account_adapter::{PartnerAccountWalletAdapter, PartnerWalletPort};
 pub use partner_relation::PostgresPartnerRelationResolver;

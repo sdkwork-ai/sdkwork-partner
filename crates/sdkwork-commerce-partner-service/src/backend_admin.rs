@@ -3,11 +3,14 @@
 
 use crate::commands::{
     BindCustomerCommand, BindPartnerUserAccountCommand, CreateJoinFeePaymentCommand,
-    CreateLedgerAdjustmentCommand, CreateManualCommissionEventCommand, CreatePartnerCommand,
-    CreatePartnerLevelCommand, CreateWithdrawalCommand, DeletePartnerLevelCommand,
+    CreateLedgerAdjustmentCommand, CreateManualCommissionEventCommand,
+    CreatePartnerAgreementCommand, CreatePartnerCommand, CreatePartnerDepositEntryCommand,
+    CreatePartnerLevelCommand, CreatePartnerTerritoryCommand, CreateWithdrawalCommand,
+    DeletePartnerAgreementCommand, DeletePartnerLevelCommand, DeletePartnerTerritoryCommand,
     LevelBenefitItem, PayWithdrawalCommand, ReviewWithdrawalCommand,
     RunCommissionSettlementCommand, UnbindCustomerCommand, UpdateCommissionConfigCommand,
-    UpdatePartnerCommand, UpdatePartnerLevelCommand,
+    UpdatePartnerAgreementCommand, UpdatePartnerCommand, UpdatePartnerDepositEntryCommand,
+    UpdatePartnerLevelCommand, UpdatePartnerTerritoryCommand,
 };
 use crate::join_apply::{
     ApproveJoinApplicationCommand, ListJoinApplicationsQuery, PartnerJoinApplicationItem,
@@ -15,8 +18,10 @@ use crate::join_apply::{
 };
 use crate::queries::{
     ListAuditLogsQuery, ListCommissionEventsQuery, ListCustomerBindingsQuery,
-    ListJoinFeePaymentsQuery, ListLedgerEntriesQuery, ListPartnerLevelsQuery, ListPartnersQuery,
-    ListSettlementsQuery, ListStatsSnapshotsQuery, ListWithdrawalsQuery, RetrievePartnerQuery,
+    ListJoinFeePaymentsQuery, ListLedgerEntriesQuery, ListPartnerAgreementsQuery,
+    ListPartnerDepositEntriesQuery, ListPartnerLevelsQuery, ListPartnerTerritoriesQuery,
+    ListPartnersQuery, ListSettlementsQuery, ListStatsSnapshotsQuery, ListWithdrawalsQuery,
+    RetrievePartnerDepositBalanceQuery, RetrievePartnerQuery,
 };
 use sdkwork_contract_service::CommerceServiceError;
 use std::future::Future;
@@ -81,6 +86,7 @@ pub struct PartnerLevelItem {
     pub customer_revenue_ratio: String,
     pub join_fee_commission_ratio: String,
     pub join_fee: String,
+    pub requires_organization: bool,
     pub status: String,
     pub sort_order: i32,
     /// Structured benefit (权益) ladder entries planned for this level.
@@ -109,6 +115,20 @@ pub struct PartnerItem {
     pub joined_at: Option<String>,
     pub owner_id: i64,
     pub remark: String,
+    pub subject_type: String,
+    pub organization_name: String,
+    pub unified_social_credit_code: String,
+    pub legal_representative: String,
+    pub registered_address: String,
+    pub business_license_url: String,
+    pub agreement_no: String,
+    pub agreement_signed_at: Option<String>,
+    pub agreement_effective_from: Option<String>,
+    pub agreement_effective_to: Option<String>,
+    pub agreement_status: String,
+    pub agreement_file_url: String,
+    /// Compact active territory summary (e.g. `CITY:深圳市, PROVINCE:广东省`).
+    pub territory_summary: String,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -122,6 +142,74 @@ pub struct PartnerTreeItem {
     pub level_no: i32,
     pub status: String,
     pub children: Vec<PartnerTreeItem>,
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PartnerTerritoryItem {
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
+    pub id: i64,
+    pub uuid: String,
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
+    pub partner_id: i64,
+    pub level: String,
+    pub province_code: String,
+    pub province_name: String,
+    pub city_code: String,
+    pub city_name: String,
+    pub exclusive: bool,
+    pub valid_from: String,
+    pub valid_to: Option<String>,
+    pub status: String,
+    pub remark: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PartnerAgreementItem {
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
+    pub id: i64,
+    pub uuid: String,
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
+    pub partner_id: i64,
+    pub agreement_no: String,
+    pub title: String,
+    pub start_date: String,
+    pub end_date: Option<String>,
+    pub signed_at: Option<String>,
+    pub file_url: String,
+    pub status: String,
+    pub remark: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PartnerDepositEntryItem {
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
+    pub id: i64,
+    pub uuid: String,
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
+    pub partner_id: i64,
+    pub entry_type: String,
+    pub direction: String,
+    pub amount: String,
+    pub status: String,
+    pub occurred_at: String,
+    pub reference: String,
+    pub remark: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Clone, Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PartnerDepositBalanceItem {
+    pub balance: String,
+    pub pending_balance: String,
 }
 
 #[derive(Clone, Debug, serde::Serialize)]
@@ -445,6 +533,78 @@ pub trait PartnerAdminRepositoryPort: Send + Sync {
         subject: &'a PartnerAdminSubject,
     ) -> PartnerAdminFuture<'a, PartnerItem>;
 
+    fn list_partner_territories<'a>(
+        &'a self,
+        query: ListPartnerTerritoriesQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, Vec<PartnerTerritoryItem>>;
+
+    fn create_partner_territory<'a>(
+        &'a self,
+        command: CreatePartnerTerritoryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerTerritoryItem>;
+
+    fn update_partner_territory<'a>(
+        &'a self,
+        command: UpdatePartnerTerritoryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerTerritoryItem>;
+
+    fn delete_partner_territory<'a>(
+        &'a self,
+        command: DeletePartnerTerritoryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, ()>;
+
+    fn list_partner_agreements<'a>(
+        &'a self,
+        query: ListPartnerAgreementsQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, Vec<PartnerAgreementItem>>;
+
+    fn create_partner_agreement<'a>(
+        &'a self,
+        command: CreatePartnerAgreementCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerAgreementItem>;
+
+    fn update_partner_agreement<'a>(
+        &'a self,
+        command: UpdatePartnerAgreementCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerAgreementItem>;
+
+    fn delete_partner_agreement<'a>(
+        &'a self,
+        command: DeletePartnerAgreementCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, ()>;
+
+    fn list_partner_deposit_entries<'a>(
+        &'a self,
+        query: ListPartnerDepositEntriesQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, Vec<PartnerDepositEntryItem>>;
+
+    fn retrieve_partner_deposit_balance<'a>(
+        &'a self,
+        query: RetrievePartnerDepositBalanceQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerDepositBalanceItem>;
+
+    fn create_partner_deposit_entry<'a>(
+        &'a self,
+        command: CreatePartnerDepositEntryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerDepositEntryItem>;
+
+    fn update_partner_deposit_entry<'a>(
+        &'a self,
+        command: UpdatePartnerDepositEntryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerDepositEntryItem>;
+
     fn list_partner_tree<'a>(
         &'a self,
         query: RetrievePartnerQuery,
@@ -717,6 +877,126 @@ impl PartnerAdminService {
     ) -> Result<PartnerItem, CommerceServiceError> {
         self.repository
             .bind_partner_user_account(command, subject)
+            .await
+    }
+
+    pub async fn list_partner_territories(
+        &self,
+        query: ListPartnerTerritoriesQuery,
+        subject: &PartnerAdminSubject,
+    ) -> Result<Vec<PartnerTerritoryItem>, CommerceServiceError> {
+        self.repository
+            .list_partner_territories(query, subject)
+            .await
+    }
+
+    pub async fn create_partner_territory(
+        &self,
+        command: CreatePartnerTerritoryCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<PartnerTerritoryItem, CommerceServiceError> {
+        self.repository
+            .create_partner_territory(command, subject)
+            .await
+    }
+
+    pub async fn update_partner_territory(
+        &self,
+        command: UpdatePartnerTerritoryCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<PartnerTerritoryItem, CommerceServiceError> {
+        self.repository
+            .update_partner_territory(command, subject)
+            .await
+    }
+
+    pub async fn delete_partner_territory(
+        &self,
+        command: DeletePartnerTerritoryCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<(), CommerceServiceError> {
+        self.repository
+            .delete_partner_territory(command, subject)
+            .await
+    }
+
+    pub async fn list_partner_agreements(
+        &self,
+        query: ListPartnerAgreementsQuery,
+        subject: &PartnerAdminSubject,
+    ) -> Result<Vec<PartnerAgreementItem>, CommerceServiceError> {
+        self.repository
+            .list_partner_agreements(query, subject)
+            .await
+    }
+
+    pub async fn create_partner_agreement(
+        &self,
+        command: CreatePartnerAgreementCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<PartnerAgreementItem, CommerceServiceError> {
+        self.repository
+            .create_partner_agreement(command, subject)
+            .await
+    }
+
+    pub async fn update_partner_agreement(
+        &self,
+        command: UpdatePartnerAgreementCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<PartnerAgreementItem, CommerceServiceError> {
+        self.repository
+            .update_partner_agreement(command, subject)
+            .await
+    }
+
+    pub async fn delete_partner_agreement(
+        &self,
+        command: DeletePartnerAgreementCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<(), CommerceServiceError> {
+        self.repository
+            .delete_partner_agreement(command, subject)
+            .await
+    }
+
+    pub async fn list_partner_deposit_entries(
+        &self,
+        query: ListPartnerDepositEntriesQuery,
+        subject: &PartnerAdminSubject,
+    ) -> Result<Vec<PartnerDepositEntryItem>, CommerceServiceError> {
+        self.repository
+            .list_partner_deposit_entries(query, subject)
+            .await
+    }
+
+    pub async fn retrieve_partner_deposit_balance(
+        &self,
+        query: RetrievePartnerDepositBalanceQuery,
+        subject: &PartnerAdminSubject,
+    ) -> Result<PartnerDepositBalanceItem, CommerceServiceError> {
+        self.repository
+            .retrieve_partner_deposit_balance(query, subject)
+            .await
+    }
+
+    pub async fn create_partner_deposit_entry(
+        &self,
+        command: CreatePartnerDepositEntryCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<PartnerDepositEntryItem, CommerceServiceError> {
+        self.repository
+            .create_partner_deposit_entry(command, subject)
+            .await
+    }
+
+    pub async fn update_partner_deposit_entry(
+        &self,
+        command: UpdatePartnerDepositEntryCommand,
+        subject: &PartnerAdminSubject,
+    ) -> Result<PartnerDepositEntryItem, CommerceServiceError> {
+        self.repository
+            .update_partner_deposit_entry(command, subject)
             .await
     }
 
@@ -1033,6 +1313,19 @@ mod wire_serialization_tests {
             joined_at: None,
             owner_id: 9,
             remark: String::new(),
+            subject_type: "INDIVIDUAL".to_owned(),
+            organization_name: String::new(),
+            unified_social_credit_code: String::new(),
+            legal_representative: String::new(),
+            registered_address: String::new(),
+            business_license_url: String::new(),
+            agreement_no: String::new(),
+            agreement_signed_at: None,
+            agreement_effective_from: None,
+            agreement_effective_to: None,
+            agreement_status: String::new(),
+            agreement_file_url: String::new(),
+            territory_summary: String::new(),
             created_at: "2026-08-12T00:00:00Z".to_owned(),
             updated_at: "2026-08-12T00:00:00Z".to_owned(),
         };

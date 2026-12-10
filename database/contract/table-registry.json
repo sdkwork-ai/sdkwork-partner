@@ -73,6 +73,24 @@
       "owner": "sdkwork-partner",
       "compliance_level": "L2",
       "lifecycle_status": "active"
+    },
+    {
+      "table_name": "partner_territory",
+      "owner": "sdkwork-partner",
+      "compliance_level": "L2",
+      "lifecycle_status": "active"
+    },
+    {
+      "table_name": "partner_agreement",
+      "owner": "sdkwork-partner",
+      "compliance_level": "L2",
+      "lifecycle_status": "active"
+    },
+    {
+      "table_name": "partner_deposit_ledger",
+      "owner": "sdkwork-partner",
+      "compliance_level": "L2",
+      "lifecycle_status": "active"
     }
   ]
 }

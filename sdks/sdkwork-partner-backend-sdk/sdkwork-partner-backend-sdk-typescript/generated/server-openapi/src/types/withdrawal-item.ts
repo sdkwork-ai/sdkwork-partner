@@ -8,7 +8,7 @@ export interface WithdrawalItem {
   /** Withdrawal status. */
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'PAID';
   /** Reviewer operator id. */
-  reviewedBy?: string | null;
+  reviewedBy?: string;
   /** Reviewed timestamp. */
   reviewedAt?: string | null;
   /** Review remark. */
@@ -16,7 +16,7 @@ export interface WithdrawalItem {
   /** Paid timestamp. */
   paidAt?: string | null;
   /** Paying operator id. */
-  paidBy?: string | null;
+  paidBy?: string;
   /** Remark. */
   remark: string;
   /** Created timestamp. */

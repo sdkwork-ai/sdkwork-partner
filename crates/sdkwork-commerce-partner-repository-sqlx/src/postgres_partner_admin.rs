@@ -62,7 +62,7 @@ pub(crate) fn error_from_sql(error: sqlx::Error) -> CommerceServiceError {
     CommerceServiceError::storage(format!("partner repository error: {error}"))
 }
 
-async fn insert_audit(
+pub(crate) async fn insert_audit(
     tx: &mut Transaction<'_, Postgres>,
     subject: &PartnerAdminSubject,
     action: &str,
@@ -570,13 +570,13 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
         Box::pin(async move {
             let sql = if query.include_disabled {
                 "SELECT id, level_no, name, customer_revenue_ratio::text, \
-                 join_fee_commission_ratio::text, join_fee::text, status, sort_order, \
+                 join_fee_commission_ratio::text, join_fee::text, requires_organization, status, sort_order, \
                  benefits::text AS benefits \
                  FROM partner_level WHERE tenant_id = $1 AND organization_id = $2 AND deleted_at IS NULL \
                  ORDER BY sort_order ASC, level_no ASC"
             } else {
                 "SELECT id, level_no, name, customer_revenue_ratio::text, \
-                 join_fee_commission_ratio::text, join_fee::text, status, sort_order, \
+                 join_fee_commission_ratio::text, join_fee::text, requires_organization, status, sort_order, \
                  benefits::text AS benefits \
                  FROM partner_level WHERE tenant_id = $1 AND organization_id = $2 AND deleted_at IS NULL AND status = 'ACTIVE' \
                  ORDER BY sort_order ASC, level_no ASC"
@@ -602,8 +602,8 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
             let result = sqlx::query(
                 "INSERT INTO partner_level \
                  (id, uuid, tenant_id, organization_id, level_no, name, customer_revenue_ratio, \
-                  join_fee_commission_ratio, join_fee, status, sort_order, benefits) \
-                 VALUES ($1, $2, $3, $4, $5, $6, $7::numeric, $8::numeric, $9::numeric, 'ACTIVE', $10, $11::jsonb)",
+                  join_fee_commission_ratio, join_fee, requires_organization, status, sort_order, benefits) \
+                 VALUES ($1, $2, $3, $4, $5, $6, $7::numeric, $8::numeric, $9::numeric, ($5 >= 4), 'ACTIVE', $10, $11::jsonb)",
             )
             .bind(level_id)
             .bind(next_uuid())
@@ -641,6 +641,7 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                     command.join_fee_commission_ratio_per_10000,
                 ),
                 join_fee: cents_to_decimal(command.join_fee_cents),
+                requires_organization: command.level_no >= 4,
                 status: "ACTIVE".to_string(),
                 sort_order: command.sort_order,
                 benefits: command.benefits,
@@ -701,6 +702,7 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                     command.join_fee_commission_ratio_per_10000,
                 ),
                 join_fee: cents_to_decimal(command.join_fee_cents),
+                requires_organization: level_no >= 4,
                 status: command.status,
                 sort_order: command.sort_order,
                 benefits: command.benefits,
@@ -906,6 +908,8 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                 .bind(query.created_from.as_deref())
                 .bind(query.created_to.as_deref())
                 .bind(query.join_fee_status.as_deref())
+                .bind(query.level_min)
+                .bind(query.subject_type.as_deref())
                 .fetch_one(&self.pool)
                 .await
                 .map_err(error_from_sql)?
@@ -920,6 +924,8 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                 .bind(query.created_from.as_deref())
                 .bind(query.created_to.as_deref())
                 .bind(query.join_fee_status.as_deref())
+                .bind(query.level_min)
+                .bind(query.subject_type.as_deref())
                 .bind(query.list.page_size)
                 .bind(offset)
                 .fetch_all(&self.pool)
@@ -978,22 +984,28 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
             let mut tx = self.pool.begin().await.map_err(error_from_sql)?;
             // The level must exist; an unknown level would silently break the
             // commission policy of the partner.
-            let level_count: i64 = sqlx::query(
-                "SELECT COUNT(*) FROM partner_level \
-                 WHERE tenant_id = $1 AND organization_id = $2 AND level_no = $3",
+            let level_row = sqlx::query(
+                "SELECT requires_organization FROM partner_level \
+                 WHERE tenant_id = $1 AND organization_id = $2 AND level_no = $3 \
+                   AND deleted_at IS NULL",
             )
             .bind(subject.tenant_id)
             .bind(subject.organization_id)
             .bind(command.level_no)
-            .fetch_one(&mut *tx)
+            .fetch_optional(&mut *tx)
             .await
-            .map_err(error_from_sql)?
-            .get("count");
-            if level_count == 0 {
+            .map_err(error_from_sql)?;
+            let Some(level_row) = level_row else {
                 return Err(CommerceServiceError::validation(format!(
                     "partner level {} does not exist",
                     command.level_no
                 )));
+            };
+            let requires_organization: bool = level_row.get("requires_organization");
+            if requires_organization && command.identity.subject_type != "ORGANIZATION" {
+                return Err(CommerceServiceError::validation(
+                    "this partner level requires an organization entity",
+                ));
             }
             let partner_id = next_bigint_id();
             // Every partner receives an invite code (伙伴计划 referral code)
@@ -1018,6 +1030,12 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                 .bind(subject.user_id)
                 .bind(&command.remark)
                 .bind(&invite_code)
+                .bind(&command.identity.subject_type)
+                .bind(&command.identity.organization_name)
+                .bind(&command.identity.unified_social_credit_code)
+                .bind(&command.identity.legal_representative)
+                .bind(&command.identity.registered_address)
+                .bind(&command.identity.business_license_url)
                 .execute(&mut *tx)
                 .await;
             if let Err(error) = result {
@@ -1126,22 +1144,28 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
             }
             // The level must exist; an unknown level would silently break the
             // commission policy of the partner.
-            let level_count: i64 = sqlx::query(
-                "SELECT COUNT(*) FROM partner_level \
-                 WHERE tenant_id = $1 AND organization_id = $2 AND level_no = $3",
+            let level_row = sqlx::query(
+                "SELECT requires_organization FROM partner_level \
+                 WHERE tenant_id = $1 AND organization_id = $2 AND level_no = $3 \
+                   AND deleted_at IS NULL",
             )
             .bind(subject.tenant_id)
             .bind(subject.organization_id)
             .bind(command.level_no)
-            .fetch_one(&mut *tx)
+            .fetch_optional(&mut *tx)
             .await
-            .map_err(error_from_sql)?
-            .get("count");
-            if level_count == 0 {
+            .map_err(error_from_sql)?;
+            let Some(level_row) = level_row else {
                 return Err(CommerceServiceError::validation(format!(
                     "partner level {} does not exist",
                     command.level_no
                 )));
+            };
+            let requires_organization: bool = level_row.get("requires_organization");
+            if requires_organization && command.identity.subject_type != "ORGANIZATION" {
+                return Err(CommerceServiceError::validation(
+                    "this partner level requires an organization entity",
+                ));
             }
             // The IAM user account may only belong to one partner (unique
             // index); check explicitly for a human-readable conflict instead
@@ -1170,7 +1194,14 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
             let updated = sqlx::query(
                 "UPDATE partner_partner SET name = $3, contact_name = $4, phone = $5, email = $6, \
                  level_no = $7, status = $8, remark = $9, parent_partner_id = $10, \
-                 user_account_id = $11, updated_at = CURRENT_TIMESTAMP \
+                 user_account_id = $11, subject_type = $13, organization_name = $14, \
+                 unified_social_credit_code = $15, legal_representative = $16, \
+                 registered_address = $17, business_license_url = $18, \
+                 agreement_no = $19, agreement_signed_at = $20::timestamptz, \
+                 agreement_effective_from = $21::timestamptz, \
+                 agreement_effective_to = $22::timestamptz, \
+                 agreement_status = $23, agreement_file_url = $24, \
+                 updated_at = CURRENT_TIMESTAMP \
                  WHERE id = $1 AND tenant_id = $2 AND organization_id = $12 AND deleted_at IS NULL",
             )
             .bind(command.partner_id)
@@ -1185,6 +1216,12 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
             .bind(command.parent_partner_id)
             .bind(command.user_account_id)
             .bind(subject.organization_id)
+            .bind(&command.identity.subject_type)
+            .bind(&command.identity.organization_name)
+            .bind(&command.identity.unified_social_credit_code)
+            .bind(&command.identity.legal_representative)
+            .bind(&command.identity.registered_address)
+            .bind(&command.identity.business_license_url)
             .execute(&mut *tx)
             .await
             .map_err(error_from_sql)?;
@@ -1299,6 +1336,140 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                 .await
                 .map_err(error_from_sql)?;
             Ok(map_partner(&row))
+        })
+    }
+
+    fn list_partner_territories<'a>(
+        &'a self,
+        query: ListPartnerTerritoriesQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, Vec<PartnerTerritoryItem>> {
+        Box::pin(async move {
+            crate::postgres_partner_territory::list_partner_territories(&self.pool, query, subject)
+                .await
+        })
+    }
+
+    fn create_partner_territory<'a>(
+        &'a self,
+        command: CreatePartnerTerritoryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerTerritoryItem> {
+        Box::pin(async move {
+            crate::postgres_partner_territory::create_partner_territory(
+                &self.pool, command, subject,
+            )
+            .await
+        })
+    }
+
+    fn update_partner_territory<'a>(
+        &'a self,
+        command: UpdatePartnerTerritoryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerTerritoryItem> {
+        Box::pin(async move {
+            crate::postgres_partner_territory::update_partner_territory(
+                &self.pool, command, subject,
+            )
+            .await
+        })
+    }
+
+    fn delete_partner_territory<'a>(
+        &'a self,
+        command: DeletePartnerTerritoryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, ()> {
+        Box::pin(async move {
+            crate::postgres_partner_territory::delete_partner_territory(
+                &self.pool, command, subject,
+            )
+            .await
+        })
+    }
+
+    fn list_partner_agreements<'a>(
+        &'a self,
+        query: ListPartnerAgreementsQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, Vec<PartnerAgreementItem>> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::list_partner_agreements(&self.pool, subject, query).await
+        })
+    }
+
+    fn create_partner_agreement<'a>(
+        &'a self,
+        command: CreatePartnerAgreementCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerAgreementItem> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::create_partner_agreement(&self.pool, command, subject).await
+        })
+    }
+
+    fn update_partner_agreement<'a>(
+        &'a self,
+        command: UpdatePartnerAgreementCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerAgreementItem> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::update_partner_agreement(&self.pool, command, subject).await
+        })
+    }
+
+    fn delete_partner_agreement<'a>(
+        &'a self,
+        command: DeletePartnerAgreementCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, ()> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::delete_partner_agreement(&self.pool, command, subject).await
+        })
+    }
+
+    fn list_partner_deposit_entries<'a>(
+        &'a self,
+        query: ListPartnerDepositEntriesQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, Vec<PartnerDepositEntryItem>> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::list_partner_deposit_entries(&self.pool, subject, query)
+                .await
+        })
+    }
+
+    fn retrieve_partner_deposit_balance<'a>(
+        &'a self,
+        query: RetrievePartnerDepositBalanceQuery,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerDepositBalanceItem> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::retrieve_partner_deposit_balance(&self.pool, subject, query)
+                .await
+        })
+    }
+
+    fn create_partner_deposit_entry<'a>(
+        &'a self,
+        command: CreatePartnerDepositEntryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerDepositEntryItem> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::create_partner_deposit_entry(&self.pool, command, subject)
+                .await
+        })
+    }
+
+    fn update_partner_deposit_entry<'a>(
+        &'a self,
+        command: UpdatePartnerDepositEntryCommand,
+        subject: &'a PartnerAdminSubject,
+    ) -> PartnerAdminFuture<'a, PartnerDepositEntryItem> {
+        Box::pin(async move {
+            crate::postgres_partner_p3::update_partner_deposit_entry(&self.pool, command, subject)
+                .await
         })
     }
 
@@ -2720,7 +2891,7 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                     )));
                 }
                 let level_row = sqlx::query(
-                    "SELECT level_no FROM partner_level \
+                    "SELECT requires_organization FROM partner_level \
                      WHERE tenant_id = $1 AND organization_id = $2 AND level_no = $3 \
                        AND status = 'ACTIVE' AND deleted_at IS NULL",
                 )
@@ -2730,13 +2901,23 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                 .fetch_optional(&mut *tx)
                 .await
                 .map_err(error_from_sql)?;
-                if level_row.is_none() {
+                let Some(level_row) = level_row else {
                     return Err(CommerceServiceError::validation(format!(
                         "partner level {} is not active",
                         command.level_no
                     )));
-                }
+                };
+                // Franchisee tiers are always organization-only, even if a
+                // legacy/custom level row was created before the rule.
+                let requires_organization: bool =
+                    level_row.get("requires_organization") || command.level_no >= 4;
                 let applicant_user_id: i64 = row.get("applicant_user_id");
+                let applicant_type: String = row.get("applicant_type");
+                if requires_organization && !applicant_type.eq_ignore_ascii_case("ORGANIZATION") {
+                    return Err(CommerceServiceError::validation(
+                        "this level requires an organization applicant",
+                    ));
+                }
                 let subject_name: String = row.get("subject_name");
                 let contact_name: String = row.get("contact_name");
                 let contact_phone: String = row.get("contact_phone");
@@ -2749,6 +2930,30 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                 } else {
                     subject_name.clone()
                 };
+                let subject_type = if applicant_type.trim().eq_ignore_ascii_case("ORGANIZATION") {
+                    "ORGANIZATION"
+                } else {
+                    "INDIVIDUAL"
+                };
+                let organization_name: String =
+                    row.try_get("organization_name").unwrap_or_default();
+                let unified_social_credit_code: String = row
+                    .try_get("unified_social_credit_code")
+                    .unwrap_or_default();
+                let legal_representative: String =
+                    row.try_get("legal_representative").unwrap_or_default();
+                let registered_address: String =
+                    row.try_get("registered_address").unwrap_or_default();
+                let business_license_url: String =
+                    row.try_get("business_license_url").unwrap_or_default();
+                if subject_type == "ORGANIZATION"
+                    && (organization_name.trim().is_empty()
+                        || unified_social_credit_code.trim().len() != 18)
+                {
+                    return Err(CommerceServiceError::validation(
+                        "organization application is missing organization name or a valid unified social credit code",
+                    ));
+                }
                 let partner_id = next_bigint_id();
                 let insert = sqlx::query(INSERT_PARTNER)
                     .bind(partner_id)
@@ -2769,6 +2974,18 @@ impl PartnerAdminRepositoryPort for PostgresPartnerAdminRepository {
                     .bind(applicant_user_id) // owner_id = applicant
                     .bind("joined via partner join application")
                     .bind(&generate_invite_code())
+                    .bind(subject_type)
+                    .bind(&organization_name)
+                    .bind(&unified_social_credit_code)
+                    .bind(&legal_representative)
+                    .bind(&registered_address)
+                    .bind(&business_license_url)
+                    .bind("")
+                    .bind(Option::<String>::None)
+                    .bind(Option::<String>::None)
+                    .bind(Option::<String>::None)
+                    .bind("")
+                    .bind("")
                     .execute(&mut *tx)
                     .await;
                 if let Err(error) = insert {
@@ -2935,6 +3152,11 @@ impl PartnerJoinRepositoryPort for PostgresPartnerAdminRepository {
                 .bind(&command.invite_code)
                 .bind(inviter_partner_id)
                 .bind(&command.business_intro)
+                .bind(&command.organization_name)
+                .bind(&command.unified_social_credit_code)
+                .bind(&command.legal_representative)
+                .bind(&command.registered_address)
+                .bind(&command.business_license_url)
                 .execute(&mut *tx)
                 .await;
             if let Err(error) = result {

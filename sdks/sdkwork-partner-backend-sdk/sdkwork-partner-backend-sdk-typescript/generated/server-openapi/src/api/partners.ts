@@ -1,8 +1,102 @@
 import { backendApiPath } from './paths';
 import type { ApiRequestOptions, HttpClient } from '../http/client';
 
-import type { AdminCommissionConfigUpdateRequest, AdminCommissionEventCreateRequest, AdminCustomerBindRequest, AdminJoinFeePaymentCreateRequest, AdminLedgerAdjustmentRequest, AdminPartnerApplicationApproveRequest, AdminPartnerApplicationItem, AdminPartnerApplicationRejectRequest, AdminPartnerBindUserAccountRequest, AdminPartnerCreateRequest, AdminPartnerLevelCreateRequest, AdminPartnerLevelUpdateRequest, AdminPartnerUpdateRequest, AdminSettlementRunRequest, AdminWithdrawalCreateRequest, AdminWithdrawalPayRequest, AdminWithdrawalReviewRequest, AuditLogItem, CommissionConfigItem, CommissionEventItem, CustomerBindingItem, JoinFeePaymentItem, LedgerEntryItem, PageInfo, PartnerAncestorItem, PartnerItem, PartnerLevelItem, PartnerStatItem, PartnerTreeItem, SettlementItem, SettlementRunResult, StatSnapshotItem, StatsOverviewItem, WithdrawalItem } from '../types';
+import type { AdminCommissionConfigUpdateRequest, AdminCommissionEventCreateRequest, AdminCustomerBindRequest, AdminJoinFeePaymentCreateRequest, AdminLedgerAdjustmentRequest, AdminPartnerAgreementRequest, AdminPartnerApplicationApproveRequest, AdminPartnerApplicationItem, AdminPartnerApplicationRejectRequest, AdminPartnerBindUserAccountRequest, AdminPartnerCreateRequest, AdminPartnerDepositEntryRequest, AdminPartnerLevelCreateRequest, AdminPartnerLevelUpdateRequest, AdminPartnerTerritoryCreateRequest, AdminPartnerTerritoryUpdateRequest, AdminPartnerUpdateRequest, AdminSettlementRunRequest, AdminWithdrawalCreateRequest, AdminWithdrawalPayRequest, AdminWithdrawalReviewRequest, AuditLogItem, CommissionConfigItem, CommissionEventItem, CustomerBindingItem, JoinFeePaymentItem, LedgerEntryItem, PageInfo, PartnerAgreementItem, PartnerAncestorItem, PartnerDepositBalanceItem, PartnerDepositEntryItem, PartnerItem, PartnerLevelItem, PartnerStatItem, PartnerTerritoryItem, PartnerTreeItem, SettlementItem, SettlementRunResult, StatSnapshotItem, StatsOverviewItem, WithdrawalItem } from '../types';
 
+
+export class PartnersDepositApi {
+  private client: HttpClient;
+
+  constructor(client: HttpClient) {
+    this.client = client;
+  }
+
+
+/** List a partner's deposit entries */
+  async list(partnerId: string, requestOptions?: ApiRequestOptions): Promise<PartnerDepositEntryItem[]> {
+    return this.client.request<PartnerDepositEntryItem[]>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/deposit_entries`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'item' });
+  }
+
+/** Create a deposit entry */
+  async create(partnerId: string, body: AdminPartnerDepositEntryRequest, requestOptions?: ApiRequestOptions): Promise<PartnerDepositEntryItem> {
+    return this.client.request<PartnerDepositEntryItem>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/deposit_entries`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'POST' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Update a PENDING deposit entry */
+  async update(partnerId: string, entryId: string, body: AdminPartnerDepositEntryRequest, requestOptions?: ApiRequestOptions): Promise<PartnerDepositEntryItem> {
+    return this.client.request<PartnerDepositEntryItem>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/deposit_entries/${serializePathParameter(entryId, { name: 'entryId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'PATCH' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Read a partner deposit balance */
+  async retrieve(partnerId: string, requestOptions?: ApiRequestOptions): Promise<PartnerDepositBalanceItem> {
+    return this.client.request<PartnerDepositBalanceItem>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/deposit_balance`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'item' });
+  }
+}
+
+export class PartnersAgreementApi {
+  private client: HttpClient;
+
+  constructor(client: HttpClient) {
+    this.client = client;
+  }
+
+
+/** List a partner's agreements */
+  async list(partnerId: string, requestOptions?: ApiRequestOptions): Promise<PartnerAgreementItem[]> {
+    return this.client.request<PartnerAgreementItem[]>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/agreements`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'item' });
+  }
+
+/** Create a partner agreement */
+  async create(partnerId: string, body: AdminPartnerAgreementRequest, requestOptions?: ApiRequestOptions): Promise<PartnerAgreementItem> {
+    return this.client.request<PartnerAgreementItem>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/agreements`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'POST' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Update a partner agreement */
+  async update(partnerId: string, agreementId: string, body: AdminPartnerAgreementRequest, requestOptions?: ApiRequestOptions): Promise<PartnerAgreementItem> {
+    return this.client.request<PartnerAgreementItem>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/agreements/${serializePathParameter(agreementId, { name: 'agreementId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'PATCH' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Soft-delete a partner agreement */
+  async delete(partnerId: string, agreementId: string, requestOptions?: ApiRequestOptions): Promise<void> {
+    return this.client.request<void>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/agreements/${serializePathParameter(agreementId, { name: 'agreementId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'DELETE' as any });
+  }
+}
+
+export interface PartnersTerritoryListParams {
+  includeDisabled?: boolean;
+}
+
+export class PartnersTerritoryApi {
+  private client: HttpClient;
+
+  constructor(client: HttpClient) {
+    this.client = client;
+  }
+
+
+/** List a partner's territory authorizations */
+  async list(partnerId: string, params?: PartnersTerritoryListParams, requestOptions?: ApiRequestOptions): Promise<PartnerTerritoryItem[]> {
+    const query = buildQueryString([
+      { name: 'include_disabled', value: params?.includeDisabled, style: 'form', explode: true, allowReserved: false },
+    ]);
+    return this.client.request<PartnerTerritoryItem[]>(appendQueryString(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/territories`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'item' });
+  }
+
+/** Grant a territory authorization */
+  async create(partnerId: string, body: AdminPartnerTerritoryCreateRequest, requestOptions?: ApiRequestOptions): Promise<PartnerTerritoryItem> {
+    return this.client.request<PartnerTerritoryItem>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/territories`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'POST' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Update a territory authorization */
+  async update(partnerId: string, territoryId: string, body: AdminPartnerTerritoryUpdateRequest, requestOptions?: ApiRequestOptions): Promise<PartnerTerritoryItem> {
+    return this.client.request<PartnerTerritoryItem>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/territories/${serializePathParameter(territoryId, { name: 'territoryId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'PATCH' as any, body, contentType: 'application/json', sdkworkUnwrapKind: 'item' });
+  }
+
+/** Revoke a territory authorization */
+  async delete(partnerId: string, territoryId: string, requestOptions?: ApiRequestOptions): Promise<void> {
+    return this.client.request<void>(backendApiPath(`/partners/${serializePathParameter(partnerId, { name: 'partnerId', style: 'simple', explode: false })}/territories/${serializePathParameter(territoryId, { name: 'territoryId', style: 'simple', explode: false })}`), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'DELETE' as any });
+  }
+}
 
 export interface PartnersApplicationsListParams {
   page?: number;
@@ -463,6 +557,8 @@ export interface PartnersListParams {
   createdFrom?: string;
   createdTo?: string;
   joinFeeStatus?: 'PAID' | 'UNPAID';
+  levelMin?: number;
+  subjectType?: 'INDIVIDUAL' | 'ORGANIZATION';
 }
 
 export class PartnersApi {
@@ -484,6 +580,9 @@ export class PartnersApi {
   public readonly statsOverview: PartnersStatsOverviewApi;
   public readonly stats: PartnersStatsApi;
   public readonly applications: PartnersApplicationsApi;
+  public readonly territory: PartnersTerritoryApi;
+  public readonly agreement: PartnersAgreementApi;
+  public readonly deposit: PartnersDepositApi;
 
   constructor(client: HttpClient) {
     this.client = client;
@@ -504,6 +603,9 @@ export class PartnersApi {
     this.statsOverview = new PartnersStatsOverviewApi(client);
     this.stats = new PartnersStatsApi(client);
     this.applications = new PartnersApplicationsApi(client);
+    this.territory = new PartnersTerritoryApi(client);
+    this.agreement = new PartnersAgreementApi(client);
+    this.deposit = new PartnersDepositApi(client);
   }
 
 
@@ -518,6 +620,8 @@ export class PartnersApi {
       { name: 'created_from', value: params?.createdFrom, style: 'form', explode: true, allowReserved: false },
       { name: 'created_to', value: params?.createdTo, style: 'form', explode: true, allowReserved: false },
       { name: 'join_fee_status', value: params?.joinFeeStatus, style: 'form', explode: true, allowReserved: false },
+      { name: 'level_min', value: params?.levelMin, style: 'form', explode: true, allowReserved: false },
+      { name: 'subject_type', value: params?.subjectType, style: 'form', explode: true, allowReserved: false },
     ]);
     return this.client.request<{ items: PartnerItem[]; pageInfo: PageInfo; }>(appendQueryString(backendApiPath(`/partners`), query), { ...(requestOptions?.signal !== undefined ? { signal: requestOptions.signal } : {}), ...(requestOptions?.timeout !== undefined ? { timeout: requestOptions.timeout } : {}), method: 'GET' as any, sdkworkUnwrapKind: 'page' });
   }

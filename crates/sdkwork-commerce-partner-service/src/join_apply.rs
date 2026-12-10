@@ -105,6 +105,11 @@ pub struct PartnerJoinApplicationItem {
     pub applicant_type: String,
     /// Subject name (organization name when applicantType=ORGANIZATION).
     pub subject_name: String,
+    pub organization_name: String,
+    pub unified_social_credit_code: String,
+    pub legal_representative: String,
+    pub registered_address: String,
+    pub business_license_url: String,
     pub contact_name: String,
     pub contact_phone: String,
     pub contact_email: String,
@@ -172,6 +177,11 @@ pub struct SubmitJoinApplicationCommand {
     pub invite_code: String,
     /// Optional business introduction (<= 2000 chars).
     pub business_intro: String,
+    pub organization_name: String,
+    pub unified_social_credit_code: String,
+    pub legal_representative: String,
+    pub registered_address: String,
+    pub business_license_url: String,
 }
 
 impl SubmitJoinApplicationCommand {
@@ -235,7 +245,45 @@ impl SubmitJoinApplicationCommand {
             target_level_no,
             invite_code: invite_code.trim().to_string(),
             business_intro,
+            organization_name: String::new(),
+            unified_social_credit_code: String::new(),
+            legal_representative: String::new(),
+            registered_address: String::new(),
+            business_license_url: String::new(),
         })
+    }
+
+    /// Attach the organization profile captured by the organization application
+    /// form. Individual applications leave every field empty.
+    pub fn with_organization(
+        mut self,
+        organization_name: &str,
+        unified_social_credit_code: &str,
+        legal_representative: &str,
+        registered_address: &str,
+        business_license_url: &str,
+    ) -> Result<Self, CommerceServiceError> {
+        if self.applicant_type == "INDIVIDUAL" {
+            return Ok(self);
+        }
+        let organization_name = organization_name.trim().to_string();
+        if organization_name.is_empty() {
+            return Err(CommerceServiceError::validation(
+                "organization_name is required for organization applicants",
+            ));
+        }
+        let credit_code = unified_social_credit_code.trim().to_ascii_uppercase();
+        if credit_code.len() != 18 || !credit_code.chars().all(|c| c.is_ascii_alphanumeric()) {
+            return Err(CommerceServiceError::validation(
+                "unified_social_credit_code must be 18 alphanumeric characters",
+            ));
+        }
+        self.organization_name = organization_name;
+        self.unified_social_credit_code = credit_code;
+        self.legal_representative = legal_representative.trim().to_string();
+        self.registered_address = registered_address.trim().to_string();
+        self.business_license_url = business_license_url.trim().to_string();
+        Ok(self)
     }
 }
 

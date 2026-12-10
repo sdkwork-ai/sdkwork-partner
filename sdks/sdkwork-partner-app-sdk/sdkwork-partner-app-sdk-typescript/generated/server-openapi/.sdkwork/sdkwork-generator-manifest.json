@@ -12,7 +12,7 @@
   "generatedFiles": [
     {
       "path": "bin/publish-core.mjs",
-      "sha256": "a47e95119bf3eafcbcb2102f7024c147f967924e4e3f343d1a29effb4b6765df"
+      "sha256": "6c2553df857f332f1a19e552f24b3320632d898eea5bd7a75fa5dc13a84b141b"
     },
     {
       "path": "bin/publish.ps1",
@@ -152,7 +152,7 @@
     },
     {
       "path": "src/types/partner-join-application-item.ts",
-      "sha256": "ad20fc560a6ee7388125f5d8758fc658a6d53689323a1c2ff11a551977e5d61f"
+      "sha256": "54b0d66ae3d294a551ed95beec759f981fc80fa748470d99a1db21e7749e6d00"
     },
     {
       "path": "src/types/partner-join-application-list-envelope.ts",
@@ -160,7 +160,7 @@
     },
     {
       "path": "src/types/partner-join-application-submit-request.ts",
-      "sha256": "d21f090e22677395994a962266c831d151c072cc363f027448104de0b69c4e1c"
+      "sha256": "54f8e9b0a8a38b80b8917ada0175dd521745399f25feb0658bee0ab7dc3c23b7"
     },
     {
       "path": "src/types/partner-join-level-item.ts",

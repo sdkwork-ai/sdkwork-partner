@@ -8,18 +8,18 @@
 --   fixed seed primary keys.
 --
 -- 默认等级体系（7 级，级差制返佣，全员付费加盟 ¥5,999 起）：
---   L1 普通代理 -> L2 银牌代理 -> L3 金牌代理 -> L4 战略代理
---   -> L5 城市合伙人 -> L6 省级代理 -> L7 区域总代
+--   L1 普通代理 -> L2 银牌代理 -> L3 金牌代理 -> L4 战略加盟商
+--   -> L5 城市加盟商 -> L6 省级加盟商 -> L7 区域加盟商
 -- 权益按 返佣权益 / 成长赋能 / 运营支持 / 市场激励 / 战略共建 五类规划。
 -- 完整运营与销售方案见 docs/product/ops/partner-tier-program.md。
 
 UPDATE partner_level SET name = '普通代理', updated_at = CURRENT_TIMESTAMP WHERE id = 1001;
 UPDATE partner_level SET name = '银牌代理', updated_at = CURRENT_TIMESTAMP WHERE id = 1002;
 UPDATE partner_level SET name = '金牌代理', updated_at = CURRENT_TIMESTAMP WHERE id = 1003;
-UPDATE partner_level SET name = '战略代理', updated_at = CURRENT_TIMESTAMP WHERE id = 1004;
-UPDATE partner_level SET name = '城市合伙人', updated_at = CURRENT_TIMESTAMP WHERE id = 1005;
-UPDATE partner_level SET name = '省级代理', updated_at = CURRENT_TIMESTAMP WHERE id = 1006;
-UPDATE partner_level SET name = '区域总代', updated_at = CURRENT_TIMESTAMP WHERE id = 1007;
+UPDATE partner_level SET name = '战略加盟商', updated_at = CURRENT_TIMESTAMP WHERE id = 1004;
+UPDATE partner_level SET name = '城市加盟商', updated_at = CURRENT_TIMESTAMP WHERE id = 1005;
+UPDATE partner_level SET name = '省级加盟商', updated_at = CURRENT_TIMESTAMP WHERE id = 1006;
+UPDATE partner_level SET name = '区域加盟商', updated_at = CURRENT_TIMESTAMP WHERE id = 1007;
 
 -- L1 普通代理（¥5,999 加盟费，入门分销档）
 UPDATE partner_level SET
@@ -52,7 +52,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1003;
 
--- L4 战略代理（¥49,999 加盟费，区域经营高价值档）
+-- L4 战略加盟商（¥49,999 加盟费，区域经营高价值档）
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"客户消费返佣池","value":"客户收益利润 18% 返佣","sort":1},' ||
                '{"code":"account_manager","name":"专属客户经理","value":"优先级一对一专属客户经理","sort":2},' ||
@@ -64,7 +64,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1004;
 
--- L5 城市合伙人（¥99,999 加盟费，城市独家经营档）
+-- L5 城市加盟商（¥99,999 加盟费，城市独家经营档）
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"客户消费返佣池","value":"客户收益利润 22% 返佣","sort":1},' ||
                '{"code":"city_exclusive","name":"城市独家授权","value":"所属城市独家经营授权","sort":2},' ||
@@ -76,7 +76,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1005;
 
--- L6 省级代理（¥199,999 加盟费，省域运营与渠道管理档）
+-- L6 省级加盟商（¥199,999 加盟费，省域运营与渠道管理档）
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"客户消费返佣池","value":"客户收益利润 26% 返佣","sort":1},' ||
                '{"code":"province_exclusive","name":"省级区域保护","value":"所属省域市场保护","sort":2},' ||
@@ -88,7 +88,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1006;
 
--- L7 区域总代（¥499,999 加盟费，大区总经销深度共建档）
+-- L7 区域加盟商（¥499,999 加盟费，大区总经销深度共建档）
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"客户消费返佣池","value":"客户收益利润 30% 返佣","sort":1},' ||
                '{"code":"region_exclusive","name":"大区独家授权","value":"所属大区独家经销授权","sort":2},' ||

@@ -8,6 +8,7 @@ use sdkwork_commerce_partner_service::backend_admin::{
     PartnerAdminListPage, PartnerAdminService, PartnerAdminSubject, RestoreDefaultLevelsMode,
 };
 use sdkwork_commerce_partner_service::commands::*;
+use sdkwork_commerce_partner_service::domain::parse_money_to_cents;
 use sdkwork_commerce_partner_service::join_apply::{
     ApproveJoinApplicationCommand, ListJoinApplicationsQuery, RejectJoinApplicationCommand,
 };
@@ -48,6 +49,8 @@ struct ListParams {
     q: Option<String>,
     status: Option<String>,
     level_no: Option<i32>,
+    level_min: Option<i32>,
+    subject_type: Option<String>,
     source_type: Option<String>,
     entry_type: Option<String>,
     period_type: Option<String>,
@@ -115,6 +118,57 @@ struct PartnerRequest {
     #[serde(with = "sdkwork_utils_rust::serde_int64::option", default)]
     user_account_id: Option<i64>,
     status: Option<String>,
+    remark: Option<String>,
+    subject_type: Option<String>,
+    organization_name: Option<String>,
+    unified_social_credit_code: Option<String>,
+    legal_representative: Option<String>,
+    registered_address: Option<String>,
+    business_license_url: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PartnerTerritoryRequest {
+    level: String,
+    province_code: Option<String>,
+    province_name: Option<String>,
+    city_code: Option<String>,
+    city_name: Option<String>,
+    exclusive: Option<bool>,
+    valid_from: String,
+    valid_to: Option<String>,
+    status: Option<String>,
+    remark: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PartnerTerritoryListParams {
+    include_disabled: Option<bool>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PartnerAgreementRequest {
+    agreement_no: String,
+    title: Option<String>,
+    start_date: String,
+    end_date: Option<String>,
+    signed_at: Option<String>,
+    file_url: Option<String>,
+    status: Option<String>,
+    remark: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct PartnerDepositEntryRequest {
+    entry_type: String,
+    direction: Option<String>,
+    amount: String,
+    status: Option<String>,
+    occurred_at: String,
+    reference: Option<String>,
     remark: Option<String>,
 }
 
@@ -250,6 +304,35 @@ pub fn build_backend_partner_router(service: Arc<PartnerAdminService>) -> Router
         .route(
             "/backend/v3/api/partners/{partnerId}/ancestors",
             get(fetch_partner_ancestors),
+        )
+        // Franchisee territory authorizations
+        .route(
+            "/backend/v3/api/partners/{partnerId}/territories",
+            get(fetch_partner_territories).post(create_partner_territory),
+        )
+        .route(
+            "/backend/v3/api/partners/{partnerId}/territories/{territoryId}",
+            patch(update_partner_territory).delete(delete_partner_territory),
+        )
+        .route(
+            "/backend/v3/api/partners/{partnerId}/agreements",
+            get(fetch_partner_agreements).post(create_partner_agreement),
+        )
+        .route(
+            "/backend/v3/api/partners/{partnerId}/agreements/{agreementId}",
+            patch(update_partner_agreement).delete(delete_partner_agreement),
+        )
+        .route(
+            "/backend/v3/api/partners/{partnerId}/deposit_entries",
+            get(fetch_partner_deposit_entries).post(create_partner_deposit_entry),
+        )
+        .route(
+            "/backend/v3/api/partners/{partnerId}/deposit_entries/{entryId}",
+            patch(update_partner_deposit_entry),
+        )
+        .route(
+            "/backend/v3/api/partners/{partnerId}/deposit_balance",
+            get(fetch_partner_deposit_balance),
         )
         // Join fees
         .route(
@@ -604,6 +687,8 @@ async fn fetch_partners(
         q.created_from.clone(),
         q.created_to.clone(),
         q.join_fee_status.clone(),
+        q.level_min,
+        q.subject_type.clone(),
     );
     match s.service.list_partners(query, &scope).await {
         Ok(page) => list_response(Some(&c), page, params),
@@ -626,6 +711,14 @@ async fn create_partner(
     Json(b): Json<PartnerRequest>,
 ) -> Response {
     let scope = response_try!(manage_scope(&c, i));
+    let identity = PartnerIdentityFields {
+        subject_type: b.subject_type.clone().unwrap_or_default(),
+        organization_name: b.organization_name.clone().unwrap_or_default(),
+        unified_social_credit_code: b.unified_social_credit_code.clone().unwrap_or_default(),
+        legal_representative: b.legal_representative.clone().unwrap_or_default(),
+        registered_address: b.registered_address.clone().unwrap_or_default(),
+        business_license_url: b.business_license_url.clone().unwrap_or_default(),
+    };
     let command = response_try!(CreatePartnerCommand::new(
         &b.name,
         b.contact_name.as_deref().unwrap_or(""),
@@ -634,6 +727,7 @@ async fn create_partner(
         b.level_no,
         b.parent_partner_id,
         b.user_account_id,
+        identity,
         b.remark.as_deref().unwrap_or(""),
     )
     .map_err(|e| validation(Some(&c), e.message())));
@@ -685,6 +779,14 @@ async fn update_partner(
 ) -> Response {
     let scope = response_try!(manage_scope(&c, i));
     let id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let identity = PartnerIdentityFields {
+        subject_type: b.subject_type.clone().unwrap_or_default(),
+        organization_name: b.organization_name.clone().unwrap_or_default(),
+        unified_social_credit_code: b.unified_social_credit_code.clone().unwrap_or_default(),
+        legal_representative: b.legal_representative.clone().unwrap_or_default(),
+        registered_address: b.registered_address.clone().unwrap_or_default(),
+        business_license_url: b.business_license_url.clone().unwrap_or_default(),
+    };
     let command = response_try!(UpdatePartnerCommand::new(
         id,
         &b.name,
@@ -694,6 +796,7 @@ async fn update_partner(
         b.level_no,
         b.parent_partner_id,
         b.user_account_id,
+        identity,
         b.status.as_deref().unwrap_or("ACTIVE"),
         b.remark.as_deref().unwrap_or(""),
     )
@@ -739,6 +842,305 @@ async fn fetch_partner_ancestors(
             success_items(Some(&c), v, count, OffsetListPageParams::parse(None, None))
         }
         Err(e) => service_error(Some(&c), "list partner ancestors", e),
+    }
+}
+
+async fn fetch_partner_territories(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path(id): Path<String>,
+    Query(params): Query<PartnerTerritoryListParams>,
+) -> Response {
+    let scope = response_try!(read_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let query = response_try!(ListPartnerTerritoriesQuery::new(
+        partner_id,
+        params.include_disabled.unwrap_or(false)
+    )
+    .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.list_partner_territories(query, &scope).await {
+        Ok(v) => {
+            let count = v.len() as i64;
+            success_items(Some(&c), v, count, OffsetListPageParams::parse(None, None))
+        }
+        Err(e) => service_error(Some(&c), "list partner territories", e),
+    }
+}
+
+async fn create_partner_territory(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path(id): Path<String>,
+    Json(b): Json<PartnerTerritoryRequest>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let command = response_try!(CreatePartnerTerritoryCommand::new(
+        partner_id,
+        &b.level,
+        b.province_code.as_deref().unwrap_or(""),
+        b.province_name.as_deref().unwrap_or(""),
+        b.city_code.as_deref().unwrap_or(""),
+        b.city_name.as_deref().unwrap_or(""),
+        b.exclusive.unwrap_or(false),
+        &b.valid_from,
+        b.valid_to.as_deref(),
+        b.remark.as_deref().unwrap_or(""),
+    )
+    .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.create_partner_territory(command, &scope).await {
+        Ok(v) => success_created(Some(&c), v),
+        Err(e) => service_error(Some(&c), "create partner territory", e),
+    }
+}
+
+async fn update_partner_territory(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path((id, territory_id)): Path<(String, String)>,
+    Json(b): Json<PartnerTerritoryRequest>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let territory_id = response_try!(parse_id(Some(&c), &territory_id, "territoryId"));
+    let command = response_try!(UpdatePartnerTerritoryCommand::new(
+        territory_id,
+        partner_id,
+        &b.level,
+        b.province_code.as_deref().unwrap_or(""),
+        b.province_name.as_deref().unwrap_or(""),
+        b.city_code.as_deref().unwrap_or(""),
+        b.city_name.as_deref().unwrap_or(""),
+        b.exclusive.unwrap_or(false),
+        &b.valid_from,
+        b.valid_to.as_deref(),
+        b.status.as_deref().unwrap_or("ACTIVE"),
+        b.remark.as_deref().unwrap_or(""),
+    )
+    .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.update_partner_territory(command, &scope).await {
+        Ok(v) => success_item(Some(&c), v),
+        Err(e) => service_error(Some(&c), "update partner territory", e),
+    }
+}
+
+async fn delete_partner_territory(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path((id, territory_id)): Path<(String, String)>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let territory_id = response_try!(parse_id(Some(&c), &territory_id, "territoryId"));
+    let command = response_try!(DeletePartnerTerritoryCommand::new(territory_id, partner_id)
+        .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.delete_partner_territory(command, &scope).await {
+        Ok(()) => no_content(Some(&c)),
+        Err(e) => service_error(Some(&c), "delete partner territory", e),
+    }
+}
+
+async fn fetch_partner_agreements(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path(id): Path<String>,
+) -> Response {
+    let scope = response_try!(read_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let query =
+        response_try!(ListPartnerAgreementsQuery::new(partner_id)
+            .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.list_partner_agreements(query, &scope).await {
+        Ok(v) => {
+            let count = v.len() as i64;
+            success_items(Some(&c), v, count, OffsetListPageParams::parse(None, None))
+        }
+        Err(e) => service_error(Some(&c), "list partner agreements", e),
+    }
+}
+
+async fn create_partner_agreement(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path(id): Path<String>,
+    Json(b): Json<PartnerAgreementRequest>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let command = response_try!(CreatePartnerAgreementCommand::new(
+        partner_id,
+        &b.agreement_no,
+        b.title.as_deref().unwrap_or(""),
+        &b.start_date,
+        b.end_date.as_deref(),
+        b.signed_at.as_deref(),
+        b.file_url.as_deref().unwrap_or(""),
+        b.status.as_deref().unwrap_or("DRAFT"),
+        b.remark.as_deref().unwrap_or(""),
+    )
+    .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.create_partner_agreement(command, &scope).await {
+        Ok(v) => success_created(Some(&c), v),
+        Err(e) => service_error(Some(&c), "create partner agreement", e),
+    }
+}
+
+async fn update_partner_agreement(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path((id, agreement_id)): Path<(String, String)>,
+    Json(b): Json<PartnerAgreementRequest>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let agreement_id = response_try!(parse_id(Some(&c), &agreement_id, "agreementId"));
+    let command = response_try!(UpdatePartnerAgreementCommand::new(
+        agreement_id,
+        partner_id,
+        &b.agreement_no,
+        b.title.as_deref().unwrap_or(""),
+        &b.start_date,
+        b.end_date.as_deref(),
+        b.signed_at.as_deref(),
+        b.file_url.as_deref().unwrap_or(""),
+        b.status.as_deref().unwrap_or("DRAFT"),
+        b.remark.as_deref().unwrap_or(""),
+    )
+    .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.update_partner_agreement(command, &scope).await {
+        Ok(v) => success_item(Some(&c), v),
+        Err(e) => service_error(Some(&c), "update partner agreement", e),
+    }
+}
+
+async fn delete_partner_agreement(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path((id, agreement_id)): Path<(String, String)>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let agreement_id = response_try!(parse_id(Some(&c), &agreement_id, "agreementId"));
+    let command = response_try!(DeletePartnerAgreementCommand::new(agreement_id, partner_id)
+        .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.delete_partner_agreement(command, &scope).await {
+        Ok(()) => no_content(Some(&c)),
+        Err(e) => service_error(Some(&c), "delete partner agreement", e),
+    }
+}
+
+async fn fetch_partner_deposit_entries(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path(id): Path<String>,
+) -> Response {
+    let scope = response_try!(read_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let query = response_try!(ListPartnerDepositEntriesQuery::new(partner_id)
+        .map_err(|e| validation(Some(&c), e.message())));
+    match s.service.list_partner_deposit_entries(query, &scope).await {
+        Ok(v) => {
+            let count = v.len() as i64;
+            success_items(Some(&c), v, count, OffsetListPageParams::parse(None, None))
+        }
+        Err(e) => service_error(Some(&c), "list partner deposit entries", e),
+    }
+}
+
+async fn fetch_partner_deposit_balance(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path(id): Path<String>,
+) -> Response {
+    let scope = response_try!(read_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let query = response_try!(RetrievePartnerDepositBalanceQuery::new(partner_id)
+        .map_err(|e| validation(Some(&c), e.message())));
+    match s
+        .service
+        .retrieve_partner_deposit_balance(query, &scope)
+        .await
+    {
+        Ok(v) => success_item(Some(&c), v),
+        Err(e) => service_error(Some(&c), "read partner deposit balance", e),
+    }
+}
+
+async fn create_partner_deposit_entry(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path(id): Path<String>,
+    Json(b): Json<PartnerDepositEntryRequest>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let amount_cents =
+        response_try!(parse_money_to_cents("amount", &b.amount)
+            .map_err(|e| validation(Some(&c), e.message())));
+    let command = response_try!(CreatePartnerDepositEntryCommand::new(
+        partner_id,
+        &b.entry_type,
+        b.direction.as_deref().unwrap_or(""),
+        amount_cents,
+        b.status.as_deref().unwrap_or("PENDING"),
+        &b.occurred_at,
+        b.reference.as_deref().unwrap_or(""),
+        b.remark.as_deref().unwrap_or(""),
+    )
+    .map_err(|e| validation(Some(&c), e.message())));
+    match s
+        .service
+        .create_partner_deposit_entry(command, &scope)
+        .await
+    {
+        Ok(v) => success_created(Some(&c), v),
+        Err(e) => service_error(Some(&c), "create partner deposit entry", e),
+    }
+}
+
+async fn update_partner_deposit_entry(
+    State(s): State<PartnerAdminState>,
+    Extension(i): Extension<IamAppContext>,
+    Extension(c): Extension<WebRequestContext>,
+    Path((id, entry_id)): Path<(String, String)>,
+    Json(b): Json<PartnerDepositEntryRequest>,
+) -> Response {
+    let scope = response_try!(manage_scope(&c, i));
+    let partner_id = response_try!(parse_id(Some(&c), &id, "partnerId"));
+    let entry_id = response_try!(parse_id(Some(&c), &entry_id, "entryId"));
+    let amount_cents =
+        response_try!(parse_money_to_cents("amount", &b.amount)
+            .map_err(|e| validation(Some(&c), e.message())));
+    let command = response_try!(UpdatePartnerDepositEntryCommand::new(
+        entry_id,
+        partner_id,
+        &b.entry_type,
+        b.direction.as_deref().unwrap_or(""),
+        amount_cents,
+        b.status.as_deref().unwrap_or("PENDING"),
+        &b.occurred_at,
+        b.reference.as_deref().unwrap_or(""),
+        b.remark.as_deref().unwrap_or(""),
+    )
+    .map_err(|e| validation(Some(&c), e.message())));
+    match s
+        .service
+        .update_partner_deposit_entry(command, &scope)
+        .await
+    {
+        Ok(v) => success_item(Some(&c), v),
+        Err(e) => service_error(Some(&c), "update partner deposit entry", e),
     }
 }
 

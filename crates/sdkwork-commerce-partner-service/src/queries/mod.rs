@@ -53,6 +53,10 @@ pub struct ListPartnersQuery {
     pub created_to: Option<String>,
     /// Join fee payment status (`PAID`/`UNPAID`).
     pub join_fee_status: Option<String>,
+    /// Inclusive minimum level filter (4 = franchisee tiers and above).
+    pub level_min: Option<i32>,
+    /// Partner subject type (`INDIVIDUAL`/`ORGANIZATION`).
+    pub subject_type: Option<String>,
 }
 
 impl ListPartnersQuery {
@@ -63,6 +67,8 @@ impl ListPartnersQuery {
         created_from: Option<String>,
         created_to: Option<String>,
         join_fee_status: Option<String>,
+        level_min: Option<i32>,
+        subject_type: Option<String>,
     ) -> Self {
         Self {
             list,
@@ -71,6 +77,8 @@ impl ListPartnersQuery {
             created_from,
             created_to,
             join_fee_status,
+            level_min,
+            subject_type,
         }
     }
 }
@@ -78,6 +86,77 @@ impl ListPartnersQuery {
 #[derive(Clone, Debug)]
 pub struct RetrievePartnerQuery {
     pub partner_id: i64,
+}
+
+#[derive(Clone, Debug)]
+pub struct ListPartnerTerritoriesQuery {
+    pub partner_id: i64,
+    pub include_disabled: bool,
+}
+
+impl ListPartnerTerritoriesQuery {
+    pub fn new(partner_id: i64, include_disabled: bool) -> Result<Self, CommerceServiceError> {
+        if partner_id <= 0 {
+            return Err(CommerceServiceError::validation(
+                "partner_id must be a positive integer",
+            ));
+        }
+        Ok(Self {
+            partner_id,
+            include_disabled,
+        })
+    }
+}
+
+/// List agreements of one partner (soft-deleted rows excluded).
+#[derive(Clone, Debug)]
+pub struct ListPartnerAgreementsQuery {
+    pub partner_id: i64,
+}
+
+impl ListPartnerAgreementsQuery {
+    pub fn new(partner_id: i64) -> Result<Self, CommerceServiceError> {
+        if partner_id <= 0 {
+            return Err(CommerceServiceError::validation(
+                "partner_id must be a positive integer",
+            ));
+        }
+        Ok(Self { partner_id })
+    }
+}
+
+/// List deposit ledger entries of one partner.
+#[derive(Clone, Debug)]
+pub struct ListPartnerDepositEntriesQuery {
+    pub partner_id: i64,
+}
+
+impl ListPartnerDepositEntriesQuery {
+    pub fn new(partner_id: i64) -> Result<Self, CommerceServiceError> {
+        if partner_id <= 0 {
+            return Err(CommerceServiceError::validation(
+                "partner_id must be a positive integer",
+            ));
+        }
+        Ok(Self { partner_id })
+    }
+}
+
+/// Deposit balance of one partner (settled and pending).
+#[derive(Clone, Debug)]
+pub struct RetrievePartnerDepositBalanceQuery {
+    pub partner_id: i64,
+}
+
+impl RetrievePartnerDepositBalanceQuery {
+    pub fn new(partner_id: i64) -> Result<Self, CommerceServiceError> {
+        if partner_id <= 0 {
+            return Err(CommerceServiceError::validation(
+                "partner_id must be a positive integer",
+            ));
+        }
+        Ok(Self { partner_id })
+    }
 }
 
 impl RetrievePartnerQuery {

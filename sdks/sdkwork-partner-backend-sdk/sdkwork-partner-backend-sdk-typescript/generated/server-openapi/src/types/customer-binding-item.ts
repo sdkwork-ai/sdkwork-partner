@@ -16,7 +16,7 @@ export interface CustomerBindingItem {
   /** Unbound timestamp. */
   unboundAt?: string | null;
   /** Operator id that unbound the customer. */
-  unboundBy?: string | null;
+  unboundBy?: string;
   /** Created timestamp. */
   createdAt: string;
 }

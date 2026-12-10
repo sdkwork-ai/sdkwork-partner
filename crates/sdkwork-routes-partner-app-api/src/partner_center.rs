@@ -251,7 +251,11 @@ async fn bind_customer(
         Ok(subject) => subject,
         Err(response) => return response,
     };
-    match state.service.bind_customer(&body.invite_code, &subject).await {
+    match state
+        .service
+        .bind_customer(&body.invite_code, &subject)
+        .await
+    {
         Ok(item) => success_created(Some(&context), item),
         Err(error) => service_error(Some(&context), "bind partner customer", error),
     }

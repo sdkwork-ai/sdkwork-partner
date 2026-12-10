@@ -23,6 +23,10 @@ export interface ApplyFormValues {
   targetLevelNo: string;
   inviteCode: string;
   businessIntro: string;
+  unifiedSocialCreditCode: string;
+  legalRepresentative: string;
+  registeredAddress: string;
+  businessLicenseUrl: string;
 }
 
 export type ApplyField =
@@ -31,7 +35,11 @@ export type ApplyField =
   | 'contactPhone'
   | 'contactEmail'
   | 'targetLevelNo'
-  | 'businessIntro';
+  | 'businessIntro'
+  | 'unifiedSocialCreditCode'
+  | 'legalRepresentative'
+  | 'registeredAddress'
+  | 'businessLicenseUrl';
 
 type InviteState =
   | { status: 'idle' }
@@ -51,6 +59,19 @@ export function validateApplicationForm(
   const errors: Partial<Record<ApplyField, string>> = {};
   if (values.applicantType === 'ORGANIZATION' && values.subjectName.trim() === '') {
     errors.subjectName = 'partnerJoin.apply.errors.subjectNameRequired';
+  }
+  if (values.applicantType === 'ORGANIZATION') {
+    const creditCode = values.unifiedSocialCreditCode.trim();
+    if (!/^[0-9A-Za-z]{18}$/.test(creditCode)) {
+      errors.unifiedSocialCreditCode = 'partnerJoin.apply.errors.creditCodeInvalid';
+    }
+    if (values.legalRepresentative.trim() === '') {
+      errors.legalRepresentative = 'partnerJoin.apply.errors.legalRepresentativeRequired';
+    }
+    const licenseUrl = values.businessLicenseUrl.trim();
+    if (licenseUrl !== '' && !/^https?:\/\/\S+$/i.test(licenseUrl)) {
+      errors.businessLicenseUrl = 'partnerJoin.apply.errors.licenseUrlInvalid';
+    }
   }
   if (values.contactName.trim() === '') {
     errors.contactName = 'partnerJoin.apply.errors.contactNameRequired';
@@ -88,6 +109,10 @@ export function ApplyPage({ onNavigate }: { onNavigate?: (section: 'apply' | 'st
     targetLevelNo: '',
     inviteCode: '',
     businessIntro: '',
+    unifiedSocialCreditCode: '',
+    legalRepresentative: '',
+    registeredAddress: '',
+    businessLicenseUrl: '',
   });
   const [errors, setErrors] = useState<Partial<Record<ApplyField, string>>>({});
   const [invite, setInvite] = useState<InviteState>({ status: 'idle' });
@@ -172,6 +197,22 @@ export function ApplyPage({ onNavigate }: { onNavigate?: (section: 'apply' | 'st
         targetLevelNo: parseNumber(values.targetLevelNo) ?? 1,
         inviteCode: values.inviteCode.trim() || undefined,
         businessIntro: values.businessIntro.trim() || undefined,
+        organizationName:
+          values.applicantType === 'ORGANIZATION' ? values.subjectName.trim() : undefined,
+        unifiedSocialCreditCode:
+          values.applicantType === 'ORGANIZATION'
+            ? values.unifiedSocialCreditCode.trim().toUpperCase()
+            : undefined,
+        legalRepresentative:
+          values.applicantType === 'ORGANIZATION'
+            ? values.legalRepresentative.trim()
+            : undefined,
+        registeredAddress:
+          values.applicantType === 'ORGANIZATION' ? values.registeredAddress.trim() : undefined,
+        businessLicenseUrl:
+          values.applicantType === 'ORGANIZATION'
+            ? values.businessLicenseUrl.trim() || undefined
+            : undefined,
       });
       setSubmitted(application);
     } catch (cause) {
@@ -286,6 +327,7 @@ export function ApplyPage({ onNavigate }: { onNavigate?: (section: 'apply' | 'st
           </div>
         </fieldset>
         {values.applicantType === 'ORGANIZATION' ? (
+          <>
           <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
             {t('partnerJoin.apply.subjectName', { defaultValue: 'Subject name' })}
             <span className="text-xs font-normal text-red-500">*</span>
@@ -304,6 +346,55 @@ export function ApplyPage({ onNavigate }: { onNavigate?: (section: 'apply' | 'st
               <span className="text-xs font-normal text-red-600 dark:text-red-300">{errorText('subjectName')}</span>
             ) : null}
           </label>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+            {t('partnerJoin.apply.creditCode', { defaultValue: 'Unified social credit code' })}
+            <span className="text-xs font-normal text-red-500">*</span>
+            <input
+              className={`${inputClass}${fieldErrorClass('unifiedSocialCreditCode')}`}
+              value={values.unifiedSocialCreditCode}
+              maxLength={18}
+              onChange={(event) => setField('unifiedSocialCreditCode', event.currentTarget.value)}
+              aria-invalid={Boolean(errors.unifiedSocialCreditCode)}
+            />
+            {errorText('unifiedSocialCreditCode') ? (
+              <span className="text-xs font-normal text-red-600 dark:text-red-300">{errorText('unifiedSocialCreditCode')}</span>
+            ) : null}
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+            {t('partnerJoin.apply.legalRepresentative', { defaultValue: 'Legal representative' })}
+            <span className="text-xs font-normal text-red-500">*</span>
+            <input
+              className={`${inputClass}${fieldErrorClass('legalRepresentative')}`}
+              value={values.legalRepresentative}
+              onChange={(event) => setField('legalRepresentative', event.currentTarget.value)}
+              aria-invalid={Boolean(errors.legalRepresentative)}
+            />
+            {errorText('legalRepresentative') ? (
+              <span className="text-xs font-normal text-red-600 dark:text-red-300">{errorText('legalRepresentative')}</span>
+            ) : null}
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+            {t('partnerJoin.apply.registeredAddress', { defaultValue: 'Registered address' })}
+            <input
+              className={inputClass}
+              value={values.registeredAddress}
+              onChange={(event) => setField('registeredAddress', event.currentTarget.value)}
+            />
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">
+            {t('partnerJoin.apply.businessLicenseUrl', { defaultValue: 'Business license URL' })}
+            <input
+              className={`${inputClass}${fieldErrorClass('businessLicenseUrl')}`}
+              type="url"
+              value={values.businessLicenseUrl}
+              onChange={(event) => setField('businessLicenseUrl', event.currentTarget.value)}
+              aria-invalid={Boolean(errors.businessLicenseUrl)}
+            />
+            {errorText('businessLicenseUrl') ? (
+              <span className="text-xs font-normal text-red-600 dark:text-red-300">{errorText('businessLicenseUrl')}</span>
+            ) : null}
+          </label>
+          </>
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="grid gap-1.5 text-sm font-medium text-slate-700 dark:text-slate-200">

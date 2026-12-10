@@ -41,6 +41,10 @@ function baseValues(overrides: Partial<ApplyFormValues> = {}): ApplyFormValues {
     targetLevelNo: '3',
     inviteCode: '',
     businessIntro: '',
+    unifiedSocialCreditCode: '',
+    legalRepresentative: '',
+    registeredAddress: '',
+    businessLicenseUrl: '',
     ...overrides,
   };
 }
@@ -56,12 +60,12 @@ function applicationItem(overrides: Partial<PartnerJoinApplicationItem> = {}): P
     contactEmail: 'alice@example.com',
     targetLevelNo: 3,
     inviteCode: '',
-    inviterPartnerId: null,
+    inviterPartnerId: undefined,
     businessIntro: '',
     status: 'SUBMITTED',
     reviewComment: '',
-    reviewedAt: null,
-    approvedPartnerId: null,
+    reviewedAt: undefined,
+    approvedPartnerId: undefined,
     createdAt: '2026-08-12T00:00:00Z',
     updatedAt: '2026-08-12T00:00:00Z',
     ...overrides,
@@ -86,6 +90,34 @@ describe('validateApplicationForm', () => {
     );
     expect(errors.contactPhone).toBe('partnerJoin.apply.errors.contactPhoneInvalid');
     expect(errors.contactEmail).toBe('partnerJoin.apply.errors.contactEmailInvalid');
+  });
+
+  it('requires organization identity fields for an organization application', () => {
+    const invalid = validateApplicationForm(
+      baseValues({
+        applicantType: 'ORGANIZATION',
+        subjectName: 'Example Ltd',
+        unifiedSocialCreditCode: '123',
+        legalRepresentative: '',
+        businessLicenseUrl: 'not-a-url',
+      }),
+    );
+    expect(invalid.unifiedSocialCreditCode).toBe('partnerJoin.apply.errors.creditCodeInvalid');
+    expect(invalid.legalRepresentative).toBe('partnerJoin.apply.errors.legalRepresentativeRequired');
+    expect(invalid.businessLicenseUrl).toBe('partnerJoin.apply.errors.licenseUrlInvalid');
+
+    expect(
+      validateApplicationForm(
+        baseValues({
+          applicantType: 'ORGANIZATION',
+          subjectName: 'Example Ltd',
+          unifiedSocialCreditCode: '91440300MA5F000000',
+          legalRepresentative: 'Alice',
+          registeredAddress: 'Shenzhen',
+          businessLicenseUrl: 'https://example.com/license.pdf',
+        }),
+      ),
+    ).toEqual({});
   });
 
   it('requires a subject name for organization applications', () => {

@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS partner_level (
     customer_revenue_ratio NUMERIC(18,2) NOT NULL DEFAULT 0,
     join_fee_commission_ratio NUMERIC(18,2) NOT NULL DEFAULT 0,
     join_fee NUMERIC(18,2) NOT NULL DEFAULT 0,
+    -- Franchisee tiers (L4+) require an organization entity.
+    requires_organization BOOLEAN NOT NULL DEFAULT FALSE,
     status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
     sort_order INTEGER NOT NULL DEFAULT 0,
     -- Structured benefit (权益) ladder entries granted by this level:
@@ -82,6 +84,15 @@ CREATE TABLE IF NOT EXISTS partner_partner (
     joined_at TIMESTAMPTZ,
     owner_id BIGINT NOT NULL DEFAULT 0,
     remark VARCHAR(1024) NOT NULL DEFAULT '',
+    -- Partner identity. Individual partners leave the organization columns
+    -- empty; organization partners must provide organization_name and
+    -- unified_social_credit_code (enforced by the service layer).
+    subject_type VARCHAR(16) NOT NULL DEFAULT 'INDIVIDUAL',
+    organization_name VARCHAR(256) NOT NULL DEFAULT '',
+    unified_social_credit_code VARCHAR(32) NOT NULL DEFAULT '',
+    legal_representative VARCHAR(128) NOT NULL DEFAULT '',
+    registered_address VARCHAR(512) NOT NULL DEFAULT '',
+    business_license_url VARCHAR(1024) NOT NULL DEFAULT '',
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMPTZ,
@@ -92,6 +103,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_partner_partner_tenant_user ON partner_part
 CREATE INDEX IF NOT EXISTS idx_partner_partner_tenant_parent ON partner_partner (tenant_id, organization_id, parent_partner_id, id);
 CREATE INDEX IF NOT EXISTS idx_partner_partner_tenant_status ON partner_partner (tenant_id, organization_id, status, level_no, created_at, id);
 CREATE INDEX IF NOT EXISTS idx_partner_partner_tenant_level ON partner_partner (tenant_id, organization_id, level_no, id);
+CREATE UNIQUE INDEX IF NOT EXISTS uk_partner_partner_credit_code
+    ON partner_partner (tenant_id, organization_id, unified_social_credit_code)
+    WHERE unified_social_credit_code <> '' AND deleted_at IS NULL;
 
 -- partner_customer_binding: binds a customer (IAM user) to a partner.
 CREATE TABLE IF NOT EXISTS partner_customer_binding (
@@ -449,6 +463,116 @@ ALTER TABLE partner_audit_log ALTER COLUMN organization_id SET NOT NULL;
 
 COMMIT;
 
+-- folded migration: migrations/postgres/0007_partner_territory.up.sql
+-- sdkwork:migration
+-- id: 0007_partner_territory
+-- engine: postgres
+-- module: sdkwork-partner
+-- purpose: Franchisee territory authorization. One active authorization per
+--   partner and level; exclusive city/province/region/national scopes are
+--   unique among active partners, while date ranges and status stay
+--   auditable. Settlement, levels, application and join-fee logic are
+--   untouched.
+-- reversible: true
+-- rollback: DROP TABLE partner_territory
+-- transactional: true
+-- lock: lightweight
+-- lock_timeout: 2s
+-- statement_timeout: 30s
+
+BEGIN;
+
+CREATE TABLE IF NOT EXISTS partner_territory (
+    id BIGINT NOT NULL PRIMARY KEY,
+    uuid VARCHAR(64) NOT NULL UNIQUE,
+    tenant_id BIGINT NOT NULL DEFAULT 0,
+    organization_id BIGINT NOT NULL DEFAULT 0,
+    partner_id BIGINT NOT NULL,
+    level VARCHAR(16) NOT NULL,
+    province_code VARCHAR(32) NOT NULL DEFAULT '',
+    province_name VARCHAR(128) NOT NULL DEFAULT '',
+    city_code VARCHAR(32) NOT NULL DEFAULT '',
+    city_name VARCHAR(128) NOT NULL DEFAULT '',
+    exclusive BOOLEAN NOT NULL DEFAULT FALSE,
+    valid_from TIMESTAMPTZ NOT NULL,
+    valid_to TIMESTAMPTZ,
+    status VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+    remark VARCHAR(1024) NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMPTZ,
+    deleted_by BIGINT
+);
+
+-- A partner holds at most one ACTIVE authorization per concrete scope; a
+-- regional partner can therefore hold several cities of the same level.
+CREATE UNIQUE INDEX IF NOT EXISTS uk_partner_territory_partner_scope_active
+    ON partner_territory (
+        tenant_id, organization_id, partner_id, level, province_code, city_code
+    )
+    WHERE deleted_at IS NULL AND status = 'ACTIVE';
+
+CREATE INDEX IF NOT EXISTS idx_partner_territory_partner
+    ON partner_territory (tenant_id, organization_id, partner_id, level, status);
+CREATE INDEX IF NOT EXISTS idx_partner_territory_scope
+    ON partner_territory (tenant_id, organization_id, level, province_code, city_code, status);
+CREATE INDEX IF NOT EXISTS idx_partner_territory_exclusive_scope
+    ON partner_territory (tenant_id, organization_id, level, province_code, city_code)
+    WHERE deleted_at IS NULL AND status = 'ACTIVE' AND exclusive = TRUE;
+
+-- partner_agreement: P3 franchisee agreements / authorization letters.
+CREATE TABLE IF NOT EXISTS partner_agreement (
+    id BIGINT NOT NULL PRIMARY KEY,
+    uuid VARCHAR(64) NOT NULL UNIQUE,
+    tenant_id BIGINT NOT NULL DEFAULT 0,
+    organization_id BIGINT NOT NULL DEFAULT 0,
+    partner_id BIGINT NOT NULL,
+    agreement_no VARCHAR(64) NOT NULL,
+    title VARCHAR(256) NOT NULL DEFAULT '',
+    start_date DATE NOT NULL,
+    end_date DATE,
+    signed_at TIMESTAMPTZ,
+    file_url VARCHAR(1024) NOT NULL DEFAULT '',
+    status VARCHAR(16) NOT NULL DEFAULT 'DRAFT',
+    remark VARCHAR(1024) NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    deleted_at TIMESTAMPTZ,
+    deleted_by BIGINT
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_partner_agreement_no
+    ON partner_agreement (tenant_id, organization_id, agreement_no)
+    WHERE deleted_at IS NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uk_partner_agreement_active
+    ON partner_agreement (tenant_id, organization_id, partner_id)
+    WHERE deleted_at IS NULL AND status = 'ACTIVE';
+CREATE INDEX IF NOT EXISTS idx_partner_agreement_partner
+    ON partner_agreement (tenant_id, organization_id, partner_id, status, start_date);
+
+-- partner_deposit_ledger: P3 append-only deposit ledger.
+CREATE TABLE IF NOT EXISTS partner_deposit_ledger (
+    id BIGINT NOT NULL PRIMARY KEY,
+    uuid VARCHAR(64) NOT NULL UNIQUE,
+    tenant_id BIGINT NOT NULL DEFAULT 0,
+    organization_id BIGINT NOT NULL DEFAULT 0,
+    partner_id BIGINT NOT NULL,
+    entry_type VARCHAR(16) NOT NULL,
+    direction VARCHAR(8) NOT NULL DEFAULT 'CREDIT',
+    amount NUMERIC(18,2) NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'PENDING',
+    occurred_at TIMESTAMPTZ NOT NULL,
+    reference VARCHAR(128) NOT NULL DEFAULT '',
+    remark VARCHAR(1024) NOT NULL DEFAULT '',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_partner_deposit_ledger_partner
+    ON partner_deposit_ledger (tenant_id, organization_id, partner_id, status, occurred_at, id);
+
+COMMIT;
+
 -- folded migration: migrations/postgres/0002_partner_user_account_nullable.up.sql
 -- sdkwork:migration
 -- id: 0002_partner_user_account_nullable
@@ -583,6 +707,11 @@ CREATE TABLE IF NOT EXISTS partner_application (
     invite_code VARCHAR(64) NOT NULL DEFAULT '',
     inviter_partner_id BIGINT,
     business_intro VARCHAR(2000) NOT NULL DEFAULT '',
+    organization_name VARCHAR(256) NOT NULL DEFAULT '',
+    unified_social_credit_code VARCHAR(32) NOT NULL DEFAULT '',
+    legal_representative VARCHAR(128) NOT NULL DEFAULT '',
+    registered_address VARCHAR(512) NOT NULL DEFAULT '',
+    business_license_url VARCHAR(1024) NOT NULL DEFAULT '',
     status VARCHAR(16) NOT NULL DEFAULT 'SUBMITTED',
     reviewer_user_id BIGINT,
     review_comment VARCHAR(1024) NOT NULL DEFAULT '',

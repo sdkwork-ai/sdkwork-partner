@@ -332,11 +332,12 @@ impl PartnerCenterService {
             .find_partner_by_invite_code(code.to_string(), subject)
             .await?
             .ok_or_else(|| {
-                CommerceServiceError::validation("invite code is invalid or the partner is not active")
+                CommerceServiceError::validation(
+                    "invite code is invalid or the partner is not active",
+                )
             })?;
         let admin_subject = subject.admin_subject()?;
-        let command =
-            BindCustomerCommand::new(partner.partner_id, subject.user_id, "APP_INVITE")?;
+        let command = BindCustomerCommand::new(partner.partner_id, subject.user_id, "APP_INVITE")?;
         self.admin.bind_customer(command, &admin_subject).await
     }
 

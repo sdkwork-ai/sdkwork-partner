@@ -342,5 +342,4 @@ impl PartnerCenterReadPort for PostgresPartnerAdminRepository {
             }))
         })
     }
-
 }

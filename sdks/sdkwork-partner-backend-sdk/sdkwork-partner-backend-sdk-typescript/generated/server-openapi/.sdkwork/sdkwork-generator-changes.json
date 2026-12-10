@@ -9,18 +9,14 @@
     "protocol": "http",
     "packageName": "sdkwork-partner-backend-sdk-generated-typescript"
   },
-  "changeFingerprint": "a4308d29df185118d95807524409b76c46157c556005636dc2ef6868e00587fd",
+  "changeFingerprint": "b67feafdf474b1564c0bc51562240caead4409142d4c81da52b70ed71968c8e6",
   "changes": {
     "createdGeneratedFiles": [],
     "updatedGeneratedFiles": [
-      "bin/publish-core.mjs",
-      "README.md",
-      "src/api/base.ts",
-      "src/api/levels.ts",
-      "src/api/partners.ts",
-      "src/http/client.ts"
+      "src/api/partners.ts"
     ],
     "unchangedGeneratedFiles": [
+      "bin/publish-core.mjs",
       "bin/publish.ps1",
       "bin/publish.sh",
       "bin/sdk-gen.bat",
@@ -28,10 +24,14 @@
       "CHANGELOG.md",
       "LICENSE",
       "package.json",
+      "README.md",
       "sdkwork-sdk.json",
+      "src/api/base.ts",
       "src/api/index.ts",
+      "src/api/levels.ts",
       "src/api/paths.ts",
       "src/auth/index.ts",
+      "src/http/client.ts",
       "src/http/index.ts",
       "src/index.ts",
       "src/sdk.ts",
@@ -41,6 +41,7 @@
       "src/types/admin-join-fee-payment-create-request.ts",
       "src/types/admin-ledger-adjustment-request.ts",
       "src/types/admin-levels-restore-defaults-request.ts",
+      "src/types/admin-partner-agreement-request.ts",
       "src/types/admin-partner-application-approve-request.ts",
       "src/types/admin-partner-application-item-envelope.ts",
       "src/types/admin-partner-application-item.ts",
@@ -48,8 +49,11 @@
       "src/types/admin-partner-application-reject-request.ts",
       "src/types/admin-partner-bind-user-account-request.ts",
       "src/types/admin-partner-create-request.ts",
+      "src/types/admin-partner-deposit-entry-request.ts",
       "src/types/admin-partner-level-create-request.ts",
       "src/types/admin-partner-level-update-request.ts",
+      "src/types/admin-partner-territory-create-request.ts",
+      "src/types/admin-partner-territory-update-request.ts",
       "src/types/admin-partner-update-request.ts",
       "src/types/admin-settlement-run-request.ts",
       "src/types/admin-withdrawal-create-request.ts",
@@ -76,8 +80,16 @@
       "src/types/ledger-entry-list-envelope.ts",
       "src/types/level-benefit-item.ts",
       "src/types/page-info.ts",
+      "src/types/partner-agreement-item-envelope.ts",
+      "src/types/partner-agreement-item.ts",
+      "src/types/partner-agreement-list-envelope.ts",
       "src/types/partner-ancestor-item.ts",
       "src/types/partner-ancestor-list-envelope.ts",
+      "src/types/partner-deposit-balance-envelope.ts",
+      "src/types/partner-deposit-balance-item.ts",
+      "src/types/partner-deposit-entry-item.ts",
+      "src/types/partner-deposit-item-envelope.ts",
+      "src/types/partner-deposit-list-envelope.ts",
       "src/types/partner-item-envelope.ts",
       "src/types/partner-item.ts",
       "src/types/partner-level-item-envelope.ts",
@@ -86,6 +98,9 @@
       "src/types/partner-list-envelope.ts",
       "src/types/partner-stat-item-envelope.ts",
       "src/types/partner-stat-item.ts",
+      "src/types/partner-territory-item-envelope.ts",
+      "src/types/partner-territory-item.ts",
+      "src/types/partner-territory-list-envelope.ts",
       "src/types/partner-tree-item.ts",
       "src/types/partner-tree-list-envelope.ts",
       "src/types/problem-detail.ts",
@@ -116,54 +131,30 @@
   "impact": {
     "schemaVersion": 1,
     "areas": [
-      "api-surface",
-      "runtime",
-      "publish-workflow",
-      "documentation"
+      "api-surface"
     ],
     "details": [
       {
         "area": "api-surface",
         "paths": [
-          "src/api/base.ts",
-          "src/api/levels.ts",
-          "src/api/partners.ts",
-          "src/http/client.ts"
-        ]
-      },
-      {
-        "area": "runtime",
-        "paths": [
-          "src/http/client.ts"
-        ]
-      },
-      {
-        "area": "publish-workflow",
-        "paths": [
-          "bin/publish-core.mjs"
-        ]
-      },
-      {
-        "area": "documentation",
-        "paths": [
-          "README.md"
+          "src/api/partners.ts"
         ]
       }
     ],
     "requiresVerification": true,
-    "summary": "Detected impact areas: api-surface, runtime, publish-workflow, documentation. Verification is required."
+    "summary": "Detected impact areas: api-surface. Verification is required."
   },
   "verificationPlan": {
     "shouldRun": true,
     "runPhase": "now",
-    "summary": "Detected impact areas: api-surface, runtime, publish-workflow, documentation. Verification is required. Run the required verification commands now against the generated SDK output.",
+    "summary": "Detected impact areas: api-surface. Verification is required. Run the required verification commands now against the generated SDK output.",
     "steps": [
       {
         "id": "check",
         "title": "Unified package check",
         "required": true,
-        "rationale": "Validate the generated package with the unified publish helper. Triggered by: api-surface, runtime, publish-workflow, documentation.",
-        "workingDirectory": "E:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-backend-sdk\\sdkwork-partner-backend-sdk-typescript\\generated\\server-openapi",
+        "rationale": "Validate the generated package with the unified publish helper. Triggered by: api-surface.",
+        "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-backend-sdk\\sdkwork-partner-backend-sdk-typescript\\generated\\server-openapi",
         "command": "node",
         "args": [
           "./bin/publish-core.mjs",
@@ -180,8 +171,8 @@
         "id": "build",
         "title": "Unified package build",
         "required": true,
-        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: api-surface, runtime, publish-workflow, documentation.",
-        "workingDirectory": "E:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-backend-sdk\\sdkwork-partner-backend-sdk-typescript\\generated\\server-openapi",
+        "rationale": "Run the full package build because this language uses a lighter check path than the final build. Triggered by: api-surface.",
+        "workingDirectory": "D:\\sdkwork-space\\sdkwork-partner\\sdks\\sdkwork-partner-backend-sdk\\sdkwork-partner-backend-sdk-typescript\\generated\\server-openapi",
         "command": "node",
         "args": [
           "./bin/publish-core.mjs",

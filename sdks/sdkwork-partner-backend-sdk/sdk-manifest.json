@@ -31,7 +31,7 @@
     }
   ],
   "sdkDependencies": [],
-  "ownerOnlyOperationCount": 37,
+  "ownerOnlyOperationCount": 49,
   "typescript": {
     "composedRoot": "sdkwork-partner-backend-sdk-typescript",
     "composedEntry": "sdkwork-partner-backend-sdk-typescript/src/index.ts",

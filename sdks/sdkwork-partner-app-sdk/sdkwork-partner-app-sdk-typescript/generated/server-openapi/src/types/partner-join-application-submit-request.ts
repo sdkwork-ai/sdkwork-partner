@@ -15,4 +15,14 @@ export interface PartnerJoinApplicationSubmitRequest {
   inviteCode?: string;
   /** Optional business introduction. */
   businessIntro?: string;
+  /** Organization legal name; required for organization applicants. */
+  organizationName?: string;
+  /** Unified social credit code (18 characters). */
+  unifiedSocialCreditCode?: string;
+  /** Legal representative. */
+  legalRepresentative?: string;
+  /** Registered address. */
+  registeredAddress?: string;
+  /** Business license document URL. */
+  businessLicenseUrl?: string;
 }

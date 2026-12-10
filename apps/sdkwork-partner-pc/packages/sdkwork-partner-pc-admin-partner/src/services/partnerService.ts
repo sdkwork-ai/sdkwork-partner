@@ -11,6 +11,10 @@ import type {
   AdminPartnerCreateRequest,
   AdminPartnerLevelCreateRequest,
   AdminPartnerLevelUpdateRequest,
+  AdminPartnerAgreementRequest,
+  AdminPartnerDepositEntryRequest,
+  AdminPartnerTerritoryCreateRequest,
+  AdminPartnerTerritoryUpdateRequest,
   AdminPartnerUpdateRequest,
   AdminSettlementRunRequest,
   AdminWithdrawalCreateRequest,
@@ -54,6 +58,36 @@ export const partnerService = {
       client().userAccount.create(partnerId, input),
     tree: (partnerId: string) => client().tree.list(partnerId),
     ancestors: (partnerId: string) => client().ancestors.list(partnerId),
+    territories: {
+      list: (partnerId: string, includeDisabled = false) =>
+        client().territory.list(partnerId, { includeDisabled }),
+      create: (partnerId: string, input: AdminPartnerTerritoryCreateRequest) =>
+        client().territory.create(partnerId, input),
+      update: (
+        partnerId: string,
+        territoryId: string,
+        input: AdminPartnerTerritoryUpdateRequest,
+      ) => client().territory.update(partnerId, territoryId, input),
+      delete: (partnerId: string, territoryId: string) =>
+        client().territory.delete(partnerId, territoryId),
+    },
+    agreements: {
+      list: (partnerId: string) => client().agreement.list(partnerId),
+      create: (partnerId: string, input: AdminPartnerAgreementRequest) =>
+        client().agreement.create(partnerId, input),
+      update: (partnerId: string, agreementId: string, input: AdminPartnerAgreementRequest) =>
+        client().agreement.update(partnerId, agreementId, input),
+      delete: (partnerId: string, agreementId: string) =>
+        client().agreement.delete(partnerId, agreementId),
+    },
+    deposits: {
+      list: (partnerId: string) => client().deposit.list(partnerId),
+      create: (partnerId: string, input: AdminPartnerDepositEntryRequest) =>
+        client().deposit.create(partnerId, input),
+      update: (partnerId: string, entryId: string, input: AdminPartnerDepositEntryRequest) =>
+        client().deposit.update(partnerId, entryId, input),
+      balance: (partnerId: string) => client().deposit.retrieve(partnerId),
+    },
   },
   auditLogs: {
     list: (query: PartnersAuditLogsListParams = {}) => client().auditLogs.list(query),

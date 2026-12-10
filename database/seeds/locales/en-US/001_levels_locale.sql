@@ -10,10 +10,10 @@
 UPDATE partner_level SET name = 'Agent', updated_at = CURRENT_TIMESTAMP WHERE id = 1001;
 UPDATE partner_level SET name = 'Silver Agent', updated_at = CURRENT_TIMESTAMP WHERE id = 1002;
 UPDATE partner_level SET name = 'Gold Agent', updated_at = CURRENT_TIMESTAMP WHERE id = 1003;
-UPDATE partner_level SET name = 'Strategic Agent', updated_at = CURRENT_TIMESTAMP WHERE id = 1004;
-UPDATE partner_level SET name = 'City Partner', updated_at = CURRENT_TIMESTAMP WHERE id = 1005;
-UPDATE partner_level SET name = 'Provincial Agent', updated_at = CURRENT_TIMESTAMP WHERE id = 1006;
-UPDATE partner_level SET name = 'Regional Distributor', updated_at = CURRENT_TIMESTAMP WHERE id = 1007;
+UPDATE partner_level SET name = 'Strategic Franchisee', updated_at = CURRENT_TIMESTAMP WHERE id = 1004;
+UPDATE partner_level SET name = 'City Franchisee', updated_at = CURRENT_TIMESTAMP WHERE id = 1005;
+UPDATE partner_level SET name = 'Provincial Franchisee', updated_at = CURRENT_TIMESTAMP WHERE id = 1006;
+UPDATE partner_level SET name = 'Regional Franchisee', updated_at = CURRENT_TIMESTAMP WHERE id = 1007;
 
 -- L1 Agent (5,999 join fee; entry distribution tier)
 UPDATE partner_level SET
@@ -46,7 +46,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1003;
 
--- L4 Strategic Agent (49,999 join fee; regional operation tier)
+-- L4 Strategic Franchisee (49,999 join fee; regional operation tier)
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"Customer revenue commission pool","value":"18% of customer profit (revenue × margin)","sort":1},' ||
                '{"code":"account_manager","name":"Dedicated account manager","value":"Priority 1:1 account manager","sort":2},' ||
@@ -58,7 +58,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1004;
 
--- L5 City Partner (99,999 join fee; city exclusivity tier)
+-- L5 City Franchisee (99,999 join fee; city exclusivity tier)
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"Customer revenue commission pool","value":"22% of customer profit (revenue × margin)","sort":1},' ||
                '{"code":"city_exclusive","name":"City exclusivity","value":"Exclusive rights for your city","sort":2},' ||
@@ -70,7 +70,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1005;
 
--- L6 Provincial Agent (199,999 join fee; province operation and channel tier)
+-- L6 Provincial Franchisee (199,999 join fee; province operation and channel tier)
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"Customer revenue commission pool","value":"26% of customer profit (revenue × margin)","sort":1},' ||
                '{"code":"province_exclusive","name":"Province exclusivity","value":"Protected territory across your province","sort":2},' ||
@@ -82,7 +82,7 @@ UPDATE partner_level SET
     updated_at = CURRENT_TIMESTAMP
 WHERE id = 1006;
 
--- L7 Regional Distributor (499,999 join fee; regional master distribution tier)
+-- L7 Regional Franchisee (499,999 join fee; regional master distribution tier)
 UPDATE partner_level SET
     benefits = ('[{"code":"commission_pool","name":"Customer revenue commission pool","value":"30% of customer profit (revenue × margin)","sort":1},' ||
                '{"code":"region_exclusive","name":"Regional exclusivity","value":"Exclusive distribution rights for your region","sort":2},' ||

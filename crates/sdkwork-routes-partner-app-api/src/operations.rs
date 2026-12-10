@@ -51,6 +51,11 @@ struct SubmitJoinApplicationRequest {
     target_level_no: Option<i32>,
     invite_code: Option<String>,
     business_intro: Option<String>,
+    organization_name: Option<String>,
+    unified_social_credit_code: Option<String>,
+    legal_representative: Option<String>,
+    registered_address: Option<String>,
+    business_license_url: Option<String>,
 }
 
 pub fn build_partner_join_router(service: Arc<PartnerJoinService>) -> Router {
@@ -219,6 +224,15 @@ fn build_submit_command(
         b.invite_code.as_deref().unwrap_or(""),
         b.business_intro.as_deref().unwrap_or(""),
     )
+    .and_then(|command| {
+        command.with_organization(
+            b.organization_name.as_deref().unwrap_or(""),
+            b.unified_social_credit_code.as_deref().unwrap_or(""),
+            b.legal_representative.as_deref().unwrap_or(""),
+            b.registered_address.as_deref().unwrap_or(""),
+            b.business_license_url.as_deref().unwrap_or(""),
+        )
+    })
     .map_err(|e| validation(Some(c), e.message()))
 }
 

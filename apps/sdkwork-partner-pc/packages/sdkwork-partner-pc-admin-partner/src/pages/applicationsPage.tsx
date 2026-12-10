@@ -279,6 +279,12 @@ export function ApplicationsPage() {
                         <span className="block font-mono text-xs text-slate-500">
                           #{application.id} · {application.contactName} · {application.contactPhone}
                         </span>
+                        {application.applicantType === 'ORGANIZATION' ? (
+                          <span className="mt-1 block text-xs text-slate-500">
+                            {application.unifiedSocialCreditCode || t('admin.partner.applications.missingCreditCode', { defaultValue: 'Credit code missing' })}
+                            {application.legalRepresentative ? ` · ${application.legalRepresentative}` : ''}
+                          </span>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3">
                         {t(
@@ -422,11 +428,16 @@ function ApproveDialog({
         ) : null}
         <Field label={t('admin.partner.applications.approve.level', { defaultValue: 'Granted level' })} required hint={t('admin.partner.applications.approve.levelHint', { defaultValue: 'The level assigned to the partner on approval.' })}>
           <select name="levelNo" className={selectClass} value={levelNo} onChange={(event) => setLevelNo(Number(event.currentTarget.value))} required>
-            {levels.map((level) => (
+            {levels
+              .filter(
+                (level) =>
+                  application.applicantType === 'ORGANIZATION' || !level.requiresOrganization,
+              )
+              .map((level) => (
               <option key={level.id} value={level.levelNo}>
                 {localizeLevelName(level.name, i18n.language)} (L{level.levelNo})
               </option>
-            ))}
+              ))}
           </select>
         </Field>
         {selectedLevel ? (

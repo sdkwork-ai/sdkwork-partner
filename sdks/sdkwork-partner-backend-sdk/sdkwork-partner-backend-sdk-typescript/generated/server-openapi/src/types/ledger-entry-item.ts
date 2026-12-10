@@ -14,7 +14,7 @@ export interface LedgerEntryItem {
   /** Reference type. */
   refType: string;
   /** Reference id. */
-  refId?: string | null;
+  refId?: string;
   /** Operator id. */
   operatorId: string;
   /** Remark. */

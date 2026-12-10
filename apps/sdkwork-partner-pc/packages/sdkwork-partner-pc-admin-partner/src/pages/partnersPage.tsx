@@ -37,6 +37,9 @@ import {
 } from '@sdkwork/partner-pc-admin-core/ui';
 import { uuid } from '@sdkwork/utils/id';
 import { PartnerStatusBadge, JoinFeeStatusBadge } from '../components/status';
+import { PartnerTerritorySection } from '../components/PartnerTerritorySection';
+import { PartnerAgreementSection } from '../components/PartnerAgreementSection';
+import { PartnerDepositSection } from '../components/PartnerDepositSection';
 import { partnerService } from '../services/partnerService';
 import { useRequestGuard, getPartnerUserSearchPort, type PartnerUserOption } from '@sdkwork/partner-pc-admin-core';
 import { PartnerPickerField, UserPickerField } from '@sdkwork/partner-pc-admin-core/ui';
@@ -64,6 +67,8 @@ export function PartnersPage() {
   const [appliedQuery, setAppliedQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [levelFilter, setLevelFilter] = useState<string>('');
+  const [subjectTypeFilter, setSubjectTypeFilter] = useState<string>('');
+  const [franchiseeOnly, setFranchiseeOnly] = useState(false);
   const [joinFeeStatusFilter, setJoinFeeStatusFilter] = useState<string>('');
   const [createdFrom, setCreatedFrom] = useState('');
   const [createdTo, setCreatedTo] = useState('');
@@ -88,6 +93,8 @@ export function PartnersPage() {
         q: appliedQuery || undefined,
         status: (statusFilter || undefined) as PartnersListParams['status'],
         levelNo: levelFilter ? Number(levelFilter) : undefined,
+        levelMin: franchiseeOnly ? 4 : undefined,
+        subjectType: (subjectTypeFilter || undefined) as PartnersListParams['subjectType'],
         createdFrom: createdFrom ? new Date(`${createdFrom}T00:00:00`).toISOString() : undefined,
         createdTo: createdTo ? new Date(`${createdTo}T23:59:59`).toISOString() : undefined,
         joinFeeStatus: (joinFeeStatusFilter || undefined) as 'PAID' | 'UNPAID',
@@ -105,7 +112,7 @@ export function PartnersPage() {
     } finally {
       if (guard.isCurrent(seq)) setLoading(false);
     }
-  }, [page, pageSize, appliedQuery, statusFilter, levelFilter, joinFeeStatusFilter, createdFrom, createdTo, guard, t]);
+  }, [page, pageSize, appliedQuery, statusFilter, levelFilter, subjectTypeFilter, franchiseeOnly, joinFeeStatusFilter, createdFrom, createdTo, guard, t]);
 
   useEffect(() => {
     void load();
@@ -187,6 +194,8 @@ export function PartnersPage() {
         q: appliedQuery || undefined,
         status: (statusFilter || undefined) as PartnersListParams['status'],
         levelNo: levelFilter ? Number(levelFilter) : undefined,
+        levelMin: franchiseeOnly ? 4 : undefined,
+        subjectType: (subjectTypeFilter || undefined) as PartnersListParams['subjectType'],
         joinFeeStatus: (joinFeeStatusFilter || undefined) as 'PAID' | 'UNPAID',
         createdFrom: createdFrom ? new Date(`${createdFrom}T00:00:00`).toISOString() : undefined,
         createdTo: createdTo ? new Date(`${createdTo}T23:59:59`).toISOString() : undefined,
@@ -195,6 +204,7 @@ export function PartnersPage() {
         id: partner.id,
         name: partner.name,
         levelNo: partner.levelNo,
+        territory: partner.territorySummary,
         parentPartnerId: partner.parentPartnerId ?? '',
         contactName: partner.contactName,
         phone: partner.phone,
@@ -217,7 +227,7 @@ export function PartnersPage() {
   };
 
   const filteredTotal = total;
-  const listFiltered = appliedQuery !== '' || statusFilter !== '' || levelFilter !== '' || joinFeeStatusFilter !== '' || createdFrom !== '' || createdTo !== '';
+  const listFiltered = appliedQuery !== '' || statusFilter !== '' || levelFilter !== '' || subjectTypeFilter !== '' || joinFeeStatusFilter !== '' || createdFrom !== '' || createdTo !== '';
 
   /** Apply the draft filter form and reload from page 1. */
   const applyFilters = (event: FormEvent<HTMLFormElement>) => {
@@ -250,6 +260,7 @@ export function PartnersPage() {
     setAppliedQuery('');
     setStatusFilter('');
     setLevelFilter('');
+    setSubjectTypeFilter('');
     setJoinFeeStatusFilter('');
     setCreatedFrom('');
     setCreatedTo('');
@@ -274,6 +285,21 @@ export function PartnersPage() {
             />
           </label>
           <label className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            {t('admin.partner.partners.filter.subjectType', { defaultValue: 'Entity type' })}
+            <select
+              className={`${toolbarSelectClass} w-32`}
+              value={subjectTypeFilter}
+              onChange={(event) => {
+                setSubjectTypeFilter(event.currentTarget.value);
+                setPage(1);
+              }}
+            >
+              <option value="">{t('admin.partner.partners.filter.allSubjectTypes', { defaultValue: 'All entity types' })}</option>
+              <option value="INDIVIDUAL">{t('admin.partner.partners.entity.individual', { defaultValue: 'Individual' })}</option>
+              <option value="ORGANIZATION">{t('admin.partner.partners.entity.organization', { defaultValue: 'Enterprise' })}</option>
+            </select>
+          </label>
+          <label className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
             {t('admin.partner.partners.filter.status', { defaultValue: 'Status' })}
             <select className={`${toolbarSelectClass} w-32`} value={draftStatus} onChange={(event) => setDraftStatus(event.currentTarget.value)}>
               <option value="">{t('admin.partner.partners.filter.allStatus', { defaultValue: 'All statuses' })}</option>
@@ -294,6 +320,19 @@ export function PartnersPage() {
                 </option>
               ))}
             </select>
+          </label>
+          <label className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <input
+              type="checkbox"
+              checked={franchiseeOnly}
+              onChange={(event) => {
+                setFranchiseeOnly(event.currentTarget.checked);
+                setPage(1);
+              }}
+            />
+            {t('admin.partner.partners.filter.franchiseeOnly', {
+              defaultValue: 'Franchisee members (L4+)',
+            })}
           </label>
           <label className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
             {t('admin.partner.partners.filter.joinFeeStatus', { defaultValue: 'Join fee status' })}
@@ -376,11 +415,12 @@ export function PartnersPage() {
         ) : null}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#171717]">
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[980px] text-left text-sm">
+            <table className="w-full min-w-[1120px] text-left text-sm">
               <thead className="sticky top-0 z-10 bg-slate-50 text-xs uppercase text-slate-500 dark:bg-[#111] dark:text-slate-400">
                 <tr>
                   <th className="px-4 py-3">{t('admin.partner.partners.table.name', { defaultValue: 'Partner' })}</th>
                   <th className="px-4 py-3">{t('admin.partner.partners.table.level', { defaultValue: 'Level' })}</th>
+                  <th className="px-4 py-3">{t('admin.partner.partners.table.territory', { defaultValue: 'Territory' })}</th>
                   <th className="px-4 py-3">{t('admin.partner.partners.table.parent', { defaultValue: 'Parent' })}</th>
                   <th className="px-4 py-3">{t('admin.partner.partners.table.contact', { defaultValue: 'Contact' })}</th>
                   <th className="px-4 py-3">{t('admin.partner.partners.table.joinFee', { defaultValue: 'Join fee' })}</th>
@@ -399,7 +439,7 @@ export function PartnersPage() {
                         : 'admin.partner.partners.empty',
                       { defaultValue: listFiltered ? 'No partners match the filters.' : 'No partners yet.' },
                     )}
-                    colSpan={8}
+                    colSpan={9}
                   />
                 ) : (
                   items.map((partner) => (
@@ -407,11 +447,40 @@ export function PartnersPage() {
                       <td className="px-4 py-3">
                         <button type="button" className="text-left" onClick={() => setSelected(partner)}>
                           <span className="block font-semibold text-slate-900 dark:text-white">{partner.name}</span>
-                          <span className="block font-mono text-xs text-slate-500">#{partner.id}</span>
+                          <span className="flex items-center gap-1.5 font-mono text-xs text-slate-500">
+                            #{partner.id}
+                            <span
+                              className={`rounded px-1.5 py-0.5 font-sans text-[10px] font-medium ${
+                                partner.subjectType === 'ORGANIZATION'
+                                  ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300'
+                                  : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                              }`}
+                            >
+                              {partner.subjectType === 'ORGANIZATION'
+                                ? t('admin.partner.partners.entity.organization', { defaultValue: 'Organization' })
+                                : t('admin.partner.partners.entity.individual', { defaultValue: 'Individual' })}
+                            </span>
+                            {partner.levelNo >= 4 && partner.subjectType !== 'ORGANIZATION' ? (
+                              <span className="rounded bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                                {t('admin.partner.partners.entity.needsOrganization', {
+                                  defaultValue: 'Organization profile required',
+                                })}
+                              </span>
+                            ) : null}
+                          </span>
                         </button>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="font-medium">{partner.levelNo}</span>
+                        <span className="font-medium">
+                          {localizeLevelName(
+                            levels.find((level) => level.levelNo === partner.levelNo)?.name ?? '',
+                            i18n.language,
+                          ) || partner.levelNo}
+                        </span>
+                        <span className="ml-1 text-xs text-slate-400">L{partner.levelNo}</span>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-500">
+                        {partner.territorySummary || '-'}
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-slate-500">
                         {partner.parentPartnerId ?? '-'}
@@ -545,6 +614,13 @@ function PartnerModal({
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const [entityType, setEntityType] = useState<'INDIVIDUAL' | 'ORGANIZATION'>(
+    partner?.subjectType === 'ORGANIZATION' || (partner?.levelNo ?? 0) >= 4
+      ? 'ORGANIZATION'
+      : 'INDIVIDUAL',
+  );
+  const [levelNo, setLevelNo] = useState<number>(partner?.levelNo ?? levels[0]?.levelNo ?? 1);
+  const organizationRequired = levelNo >= 4;
   return (
     <Modal
       title={
@@ -562,11 +638,89 @@ function PartnerModal({
       onClose={onClose}
     >
       <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label={t('admin.partner.partners.form.entityType', { defaultValue: 'Entity type' })}
+          required
+          hint={t('admin.partner.partners.form.entityTypeHint', {
+            defaultValue: 'Franchisee levels (L4+) require an organization; individual partners are limited to L1–L3.',
+          })}
+        >
+          <select
+            name="subjectType"
+            className={selectClass}
+            value={entityType}
+            onChange={(event) => setEntityType(event.currentTarget.value as 'INDIVIDUAL' | 'ORGANIZATION')}
+            required
+          >
+            <option value="INDIVIDUAL" disabled={organizationRequired}>
+              {t('admin.partner.partners.entity.individual', { defaultValue: 'Individual' })}
+            </option>
+            <option value="ORGANIZATION">{t('admin.partner.partners.entity.organization', { defaultValue: 'Enterprise / organization' })}</option>
+          </select>
+        </Field>
+        <Field
+          label={entityType === 'ORGANIZATION'
+            ? t('admin.partner.partners.form.entityNameOrg', { defaultValue: 'Legal entity name' })
+            : t('admin.partner.partners.form.entityNameIndividual', { defaultValue: 'Real name' })}
+          required
+        >
+          <input
+            name="organizationName"
+            className={inputClass}
+            defaultValue={partner?.organizationName ?? partner?.name ?? ''}
+            required
+          />
+        </Field>
+        {entityType === 'ORGANIZATION' ? (
+          <>
+            <Field label={t('admin.partner.partners.form.creditCode', { defaultValue: 'Unified social credit code' })}>
+              <input
+                name="unifiedSocialCreditCode"
+                className={inputClass}
+                defaultValue={partner?.unifiedSocialCreditCode ?? ''}
+                maxLength={18}
+                minLength={18}
+                pattern="[0-9A-Za-z]{18}"
+                required
+              />
+            </Field>
+            <Field label={t('admin.partner.partners.form.legalRepresentative', { defaultValue: 'Legal representative' })}>
+              <input
+                name="legalRepresentative"
+                className={inputClass}
+                defaultValue={partner?.legalRepresentative ?? ''}
+              />
+            </Field>
+            <Field label={t('admin.partner.partners.form.businessLicenseUrl', { defaultValue: 'Business license URL' })}>
+              <input
+                name="businessLicenseUrl"
+                className={inputClass}
+                defaultValue={partner?.businessLicenseUrl ?? ''}
+                type="url"
+              />
+            </Field>
+                      </>
+        ) : null}
+        <Field label={t('admin.partner.partners.form.address', { defaultValue: 'Address' })}>
+          <input name="registeredAddress" className={inputClass} defaultValue={partner?.registeredAddress ?? ''} />
+        </Field>
         <Field label={t('admin.partner.partners.form.name', { defaultValue: 'Name' })} required>
           <input name="name" className={inputClass} defaultValue={partner?.name ?? ''} required />
         </Field>
         <Field label={t('admin.partner.partners.form.level', { defaultValue: 'Level' })} required hint={levels.length === 0 ? t('admin.partner.partners.form.noLevelsHint', { defaultValue: 'Create a level first; the backend rejects unknown levels.' }) : undefined}>
-          <select name="levelNo" className={selectClass} defaultValue={partner?.levelNo ?? levels[0]?.levelNo ?? 1} required>
+          <select
+            name="levelNo"
+            className={selectClass}
+            value={levelNo}
+            onChange={(event) => {
+              const next = Number(event.currentTarget.value);
+              setLevelNo(next);
+              if (next >= 4) {
+                setEntityType('ORGANIZATION');
+              }
+            }}
+            required
+          >
             {levels.map((level) => (
               <option key={level.id} value={level.levelNo}>
                 {localizeLevelName(level.name, i18n.language)} (L{level.levelNo})
@@ -902,9 +1056,34 @@ function PartnerDetailPanel({
             <InfoRow label={t('admin.partner.partners.table.joinFee', { defaultValue: 'Join fee' })} value={`${formatDecimal(partner.joinFeeAmount)}`} />
             <InfoRow label={t('admin.partner.partners.table.status', { defaultValue: 'Status' })} value={<PartnerStatusBadge status={partner.status} />} />
             <InfoRow label={t('admin.partner.partners.detail.joinedAt', { defaultValue: 'Joined' })} value={formatDateTime(partner.joinedAt)} />
+            <InfoRow
+              label={t('admin.partner.partners.form.entityType', { defaultValue: 'Entity type' })}
+              value={partner.subjectType === 'ORGANIZATION'
+                ? t('admin.partner.partners.entity.organization', { defaultValue: 'Enterprise / organization' })
+                : t('admin.partner.partners.entity.individual', { defaultValue: 'Individual' })}
+            />
+            <InfoRow
+              label={t('admin.partner.partners.form.entityName', { defaultValue: 'Entity name' })}
+              value={partner.organizationName || '-'}
+            />
+            {partner.subjectType === 'ORGANIZATION' ? (
+              <>
+                <InfoRow
+                  label={t('admin.partner.partners.form.creditCode', { defaultValue: 'Unified social credit code' })}
+                  value={partner.unifiedSocialCreditCode || '-'}
+                />
+                <InfoRow
+                  label={t('admin.partner.partners.form.legalRepresentative', { defaultValue: 'Legal representative' })}
+                  value={partner.legalRepresentative || '-'}
+                />
+                              </>
+            ) : null}
             <InfoRow label={t('admin.partner.partners.form.remark', { defaultValue: 'Remark' })} value={partner.remark || '-'} />
           </dl>
         </Section>
+        <PartnerTerritorySection partnerId={partner.id} />
+        <PartnerAgreementSection partner={partner} />
+        <PartnerDepositSection partner={partner} />
         <Section
           title={t('admin.partner.partners.detail.customers', { defaultValue: 'Bound customers' })}
           action={<span className="text-xs text-slate-500">{bindingsTotal}</span>}
@@ -1060,11 +1239,12 @@ function partnerCreateInput(form: FormData): AdminPartnerCreateRequest {
     name: String(form.get('name') ?? '').trim(),
     levelNo: Number(form.get('levelNo') ?? 1),
     userAccountId: userAccountId || undefined,
-    parentPartnerId: parentPartnerId || null,
+    parentPartnerId: parentPartnerId || undefined,
     contactName: optional(form, 'contactName'),
     phone: optional(form, 'phone'),
     email: optional(form, 'email'),
     remark: optional(form, 'remark'),
+    ...partnerIdentityInput(form),
   };
 }
 
@@ -1075,12 +1255,24 @@ function partnerUpdateInput(form: FormData, partner: PartnerItem): AdminPartnerU
     name: String(form.get('name') ?? '').trim(),
     levelNo: Number(form.get('levelNo') ?? partner.levelNo),
     status: (String(form.get('status') ?? partner.status) || partner.status) as AdminPartnerUpdateRequest['status'],
-    parentPartnerId: parentPartnerId || null,
-    userAccountId: userAccountId || null,
+    parentPartnerId: parentPartnerId || undefined,
+    userAccountId: userAccountId || undefined,
     contactName: optional(form, 'contactName'),
     phone: optional(form, 'phone'),
     email: optional(form, 'email'),
     remark: optional(form, 'remark'),
+    ...partnerIdentityInput(form),
+  };
+}
+
+function partnerIdentityInput(form: FormData) {
+  return {
+    subjectType: String(form.get('subjectType') ?? 'INDIVIDUAL') as 'INDIVIDUAL' | 'ORGANIZATION',
+    organizationName: String(form.get('organizationName') ?? '').trim(),
+    unifiedSocialCreditCode: optional(form, 'unifiedSocialCreditCode'),
+    legalRepresentative: optional(form, 'legalRepresentative'),
+    registeredAddress: optional(form, 'registeredAddress'),
+    businessLicenseUrl: optional(form, 'businessLicenseUrl'),
   };
 }
 
