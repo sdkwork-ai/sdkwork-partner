@@ -7169,8 +7169,11 @@
             ],
             "description": "Paid timestamp."
           },
-          "paidBy": {
-            "type": "string",
+          "paidByUserId": {
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Operator id that recorded the payment.",
             "format": "int64",
             "x-sdkwork-int64-string": true
@@ -8081,8 +8084,11 @@
             ],
             "description": "Paid timestamp."
           },
-          "paidBy": {
-            "type": "string",
+          "paidByUserId": {
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Paying operator id.",
             "format": "int64",
             "x-sdkwork-int64-string": true

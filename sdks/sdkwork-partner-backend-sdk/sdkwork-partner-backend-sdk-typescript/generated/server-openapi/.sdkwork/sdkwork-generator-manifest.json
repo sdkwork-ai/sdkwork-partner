@@ -244,7 +244,7 @@
     },
     {
       "path": "src/types/join-fee-payment-item.ts",
-      "sha256": "016b5cd465e302c5f9937a0576fb6cd27984533116aac31ce09a6ff7861e6a15"
+      "sha256": "239f9dd7299d3fbde2b65d4c3ee3c28d888b3fb52fdb6fa0af508ed779dafdb7"
     },
     {
       "path": "src/types/join-fee-payment-list-envelope.ts",
@@ -416,7 +416,7 @@
     },
     {
       "path": "src/types/withdrawal-item.ts",
-      "sha256": "42e5d05c76b2597e144dee06d15a4f05745ff60a9734d3bcb1254c9e8a5ec96d"
+      "sha256": "33253e7ef6632714a3e8fff43b79e965626daff0e0a0e786823d0d25a19b02df"
     },
     {
       "path": "src/types/withdrawal-list-envelope.ts",

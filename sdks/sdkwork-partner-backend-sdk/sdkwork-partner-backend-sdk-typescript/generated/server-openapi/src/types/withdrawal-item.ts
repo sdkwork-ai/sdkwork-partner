@@ -16,7 +16,7 @@ export interface WithdrawalItem {
   /** Paid timestamp. */
   paidAt?: string | null;
   /** Paying operator id. */
-  paidBy?: string;
+  paidByUserId?: string | null;
   /** Remark. */
   remark: string;
   /** Created timestamp. */

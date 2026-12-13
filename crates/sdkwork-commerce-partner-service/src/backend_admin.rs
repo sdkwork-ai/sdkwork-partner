@@ -229,13 +229,15 @@ pub struct PartnerAncestorItem {
 pub struct JoinFeePaymentItem {
     #[serde(with = "sdkwork_utils_rust::serde_int64")]
     pub id: i64,
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
     pub partner_id: i64,
     pub amount: String,
     pub currency: String,
     pub status: String,
     pub payment_method: String,
     pub paid_at: Option<String>,
-    pub paid_by: Option<i64>,
+    #[serde(with = "sdkwork_utils_rust::serde_int64::option")]
+    pub paid_by_user_id: Option<i64>,
     pub remark: String,
     pub created_at: String,
 }
@@ -323,14 +325,17 @@ pub struct LedgerEntryItem {
 pub struct WithdrawalItem {
     #[serde(with = "sdkwork_utils_rust::serde_int64")]
     pub id: i64,
+    #[serde(with = "sdkwork_utils_rust::serde_int64")]
     pub partner_id: i64,
     pub amount: String,
     pub status: String,
+    #[serde(with = "sdkwork_utils_rust::serde_int64::option")]
     pub reviewed_by: Option<i64>,
     pub reviewed_at: Option<String>,
     pub review_remark: String,
     pub paid_at: Option<String>,
-    pub paid_by: Option<i64>,
+    #[serde(with = "sdkwork_utils_rust::serde_int64::option")]
+    pub paid_by_user_id: Option<i64>,
     pub remark: String,
     pub created_at: String,
     pub updated_at: String,

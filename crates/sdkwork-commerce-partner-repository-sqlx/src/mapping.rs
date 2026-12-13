@@ -139,7 +139,7 @@ pub fn map_join_fee_payment(row: &sqlx::postgres::PgRow) -> JoinFeePaymentItem {
             .try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("paid_at")
             .unwrap_or(None)
             .map(|value| value.to_rfc3339()),
-        paid_by: row.get("paid_by"),
+        paid_by_user_id: row.get("paid_by"),
         remark: row.get("remark"),
         created_at: row
             .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
@@ -259,7 +259,7 @@ pub fn map_withdrawal(row: &sqlx::postgres::PgRow) -> WithdrawalItem {
             .try_get::<Option<chrono::DateTime<chrono::Utc>>, _>("paid_at")
             .unwrap_or(None)
             .map(|value| value.to_rfc3339()),
-        paid_by: row.get("paid_by"),
+        paid_by_user_id: row.get("paid_by"),
         remark: row.get("remark"),
         created_at: row
             .get::<chrono::DateTime<chrono::Utc>, _>("created_at")
