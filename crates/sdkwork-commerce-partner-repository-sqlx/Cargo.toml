@@ -16,6 +16,7 @@ path = "src/lib.rs"
 sdkwork_contract_service.workspace = true
 sdkwork_account_service.workspace = true
 sdkwork_account_repository_sqlx.workspace = true
+sdkwork_database_id.workspace = true
 sdkwork_commerce_partner_service.workspace = true
 sdkwork-utils-rust.workspace = true
 serde = { workspace = true }

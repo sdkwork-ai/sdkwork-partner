@@ -20,9 +20,10 @@ use sdkwork_commerce_partner_service::join_apply::{
 };
 use sdkwork_commerce_partner_service::queries::*;
 use sdkwork_contract_service::CommerceServiceError;
+use sdkwork_database_id::SnowflakeIdGenerator;
 use serde_json::json;
 use sqlx::{Postgres, Row, Transaction};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 pub struct PostgresPartnerAdminRepository {
     pool: sqlx::PgPool,
@@ -45,8 +46,27 @@ impl PostgresPartnerAdminRepository {
 }
 
 pub(crate) fn next_bigint_id() -> i64 {
-    let uuid = uuid::Uuid::new_v4();
-    (uuid.as_u128() % i64::MAX as u128) as i64
+    // Snowflake primary keys (SUBJECT_ID_SPEC): the previous UUID-modulo
+    // minting produced non-sortable random ids outside the snowflake
+    // space. Node id from SDKWORK_PARTNER_SNOWFLAKE_NODE_ID (0..=1023),
+    // distinct per process when replicas share one database.
+    static GENERATOR: OnceLock<SnowflakeIdGenerator> = OnceLock::new();
+    let generator = GENERATOR.get_or_init(|| {
+        let node_id = std::env::var("SDKWORK_PARTNER_SNOWFLAKE_NODE_ID")
+            .ok()
+            .and_then(|value| value.trim().parse::<u16>().ok())
+            .filter(|node_id| *node_id <= 1023)
+            .unwrap_or(12);
+        SnowflakeIdGenerator::new(node_id)
+            .expect("partner snowflake node id must be valid (0..=1023)")
+    });
+    loop {
+        match generator.generate() {
+            Ok(id) if id > 0 => return id,
+            Ok(_) => continue,
+            Err(_) => std::thread::sleep(std::time::Duration::from_millis(1)),
+        }
+    }
 }
 
 pub(crate) fn next_uuid() -> String {
