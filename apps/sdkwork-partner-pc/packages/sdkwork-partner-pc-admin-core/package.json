@@ -36,8 +36,6 @@
   "dependencies": {
     "@sdkwork/partner-backend-sdk": "workspace:*",
     "lucide-react": "catalog:",
-    "react": "catalog:",
-    "react-dom": "catalog:",
     "react-i18next": "catalog:"
   },
   "devDependencies": {
@@ -47,7 +45,8 @@
   },
   "peerDependencies": {
     "@sdkwork/partner-backend-sdk": "workspace:*",
-    "react": ">=18.2.0 <20.0.0"
+    "react": ">=18.2.0 <20.0.0",
+    "react-dom": "catalog:"
   },
   "sdkwork": {
     "workspace": "sdkwork-partner",
