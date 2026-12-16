@@ -3,7 +3,7 @@
   "kind": "sdkwork.iam.module",
   "moduleId": "partner",
   "catalogVersion": "1.0.0",
-  "domain": "partner",
+  "domain": "commerce",
   "owner": "sdkwork-partner",
   "displayName": "partner module",
   "permissions": {
@@ -16,7 +16,7 @@
         "status": "active",
         "since": "1.0.0",
         "replacementCode": null,
-        "group": "partner.partner_commerce_partner"
+        "group": "commerce.partner_commerce_partner"
       },
       {
         "code": "commerce.partner.manage",
@@ -26,12 +26,12 @@
         "status": "active",
         "since": "1.0.0",
         "replacementCode": null,
-        "group": "partner.partner_commerce_partner"
+        "group": "commerce.partner_commerce_partner"
       }
     ],
     "groups": [
       {
-        "code": "partner.partner_commerce_partner",
+        "code": "commerce.partner_commerce_partner",
         "name": "Commerce Partner",
         "description": "Permission bundle owned by partner for commerce.partner",
         "kind": "feature",
