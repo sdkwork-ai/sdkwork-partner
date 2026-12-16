@@ -15,7 +15,8 @@
         "action": "read",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "partner.partner_commerce_partner"
       },
       {
         "code": "commerce.partner.manage",
@@ -24,7 +25,19 @@
         "action": "manage",
         "status": "active",
         "since": "1.0.0",
-        "replacementCode": null
+        "replacementCode": null,
+        "group": "partner.partner_commerce_partner"
+      }
+    ],
+    "groups": [
+      {
+        "code": "partner.partner_commerce_partner",
+        "name": "Commerce Partner",
+        "description": "Permission bundle owned by partner for commerce.partner",
+        "kind": "feature",
+        "status": "active",
+        "since": "1.0.0",
+        "replacementGroup": null
       }
     ]
   }
