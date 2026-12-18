@@ -186,6 +186,10 @@ impl PartnerWalletPort for PartnerAccountWalletAdapter {
                 reversed_ledger_id: None,
                 fencing_key: None,
                 fence_resource_id: None,
+                token_bank_source_type: None,
+                token_bank_source_id: None,
+                token_bank_posting_ref: None,
+                token_bank_cap_eligible: false,
             };
             let ledger = self
                 .store
@@ -239,6 +243,10 @@ impl PartnerWalletPort for PartnerAccountWalletAdapter {
                 reversed_ledger_id: None,
                 fencing_key: None,
                 fence_resource_id: None,
+                token_bank_source_type: None,
+                token_bank_source_id: None,
+                token_bank_posting_ref: None,
+                token_bank_cap_eligible: false,
             };
             let ledger = self
                 .store
