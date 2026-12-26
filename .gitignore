@@ -98,3 +98,6 @@ target/
 !.env.cloud.staging
 !.env.cloud.demo
 !.env.cloud.production
+
+# IDE and package-manager local state
+.pnpm-store/
