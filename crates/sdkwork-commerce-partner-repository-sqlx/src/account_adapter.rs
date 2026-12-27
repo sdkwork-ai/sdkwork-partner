@@ -134,21 +134,29 @@ impl PartnerAccountWalletAdapter {
 
 /// Holds are addressed by uuid in the account store; the partner domain stores
 /// the internal numeric id (`partner_withdrawal.hold_id`), so resolve it back.
-async fn hold_uuid_for_internal_id(
+async fn hold_scope_for_internal_id(
     pool: &PgPool,
     tenant_id: i64,
     hold_id: i64,
-) -> Result<String, CommerceServiceError> {
-    let row = sqlx::query("SELECT uuid FROM acct_hold WHERE tenant_id = $1 AND id = $2")
-        .bind(tenant_id)
-        .bind(hold_id)
-        .fetch_optional(pool)
-        .await
-        .map_err(|error| {
-            CommerceServiceError::storage(format!("failed to load account hold: {error}"))
-        })?
-        .ok_or_else(|| CommerceServiceError::not_found("account hold was not found"))?;
-    Ok(row.get("uuid"))
+) -> Result<(String, String), CommerceServiceError> {
+    let row = sqlx::query(
+        "SELECT uuid, organization_id FROM acct_hold WHERE tenant_id = $1 AND id = $2",
+    )
+    .bind(tenant_id)
+    .bind(hold_id)
+    .fetch_optional(pool)
+    .await
+    .map_err(|error| {
+        CommerceServiceError::storage(format!("failed to load account hold: {error}"))
+    })?
+    .ok_or_else(|| CommerceServiceError::not_found("account hold was not found"))?;
+    let uuid: String = row
+        .try_get("uuid")
+        .map_err(|error| CommerceServiceError::storage(format!("failed to read hold uuid: {error}")))?;
+    let organization_id: i64 = row.try_get("organization_id").map_err(|error| {
+        CommerceServiceError::storage(format!("failed to read hold organization: {error}"))
+    })?;
+    Ok((uuid, organization_id.to_string()))
 }
 
 impl PartnerWalletPort for PartnerAccountWalletAdapter {
@@ -311,9 +319,11 @@ impl PartnerWalletPort for PartnerAccountWalletAdapter {
         idempotency_key: &'a str,
     ) -> PartnerWalletFuture<'a, ()> {
         Box::pin(async move {
-            let hold_uuid = hold_uuid_for_internal_id(&self.pool, tenant_id, hold_id).await?;
+            let (hold_uuid, organization_id) =
+                hold_scope_for_internal_id(&self.pool, tenant_id, hold_id).await?;
             let command = ReleaseAccountHoldCommand {
                 tenant_id: tenant_id.to_string(),
+                organization_id: Some(organization_id),
                 hold_id: hold_uuid,
                 request_no: idempotency_key.to_owned(),
                 idempotency_key: idempotency_key.to_owned(),
@@ -334,9 +344,11 @@ impl PartnerWalletPort for PartnerAccountWalletAdapter {
         idempotency_key: &'a str,
     ) -> PartnerWalletFuture<'a, ()> {
         Box::pin(async move {
-            let hold_uuid = hold_uuid_for_internal_id(&self.pool, tenant_id, hold_id).await?;
+            let (hold_uuid, organization_id) =
+                hold_scope_for_internal_id(&self.pool, tenant_id, hold_id).await?;
             let command = SettleAccountHoldCommand {
                 tenant_id: tenant_id.to_string(),
+                organization_id: Some(organization_id),
                 hold_id: hold_uuid,
                 business_type: business_type.to_owned(),
                 transaction_no: transaction_no.to_owned(),
