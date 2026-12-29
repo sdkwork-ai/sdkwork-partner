@@ -37,7 +37,7 @@
     "zh-CN": {
       "version": "1.1.1",
       "required": true,
-      "checksum": "sha256:d3d12ffc1664a6af4f81b1cea1c0fed35effdfc09a0743d66534f4ccca0c113e",
+      "checksum": "sha256:f877a3de17a5fd2a1ed1a13a331b5f73688391c178bbb2a446cec885f0dbcfac",
       "files": [
         "locales/zh-CN/001_levels_locale.sql"
       ]
@@ -45,10 +45,22 @@
     "en-US": {
       "version": "1.0.1",
       "required": true,
-      "checksum": "sha256:f2728ec2ade2e5903a92414ef645e7249bc237e912849ee90786ca694e2caf99",
+      "checksum": "sha256:2c380a2e77e8d0cd719e7d6293a9d386b1be51e25d01335588e49ecd7b65a8f8",
       "files": [
         "locales/en-US/001_levels_locale.sql"
       ]
+    }
+  },
+  "oems": {
+    "birdcoder": {
+      "version": "1.0.0",
+      "checksum": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": []
+    },
+    "aidaxuesheng": {
+      "version": "1.0.0",
+      "checksum": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": []
     }
   }
 }
