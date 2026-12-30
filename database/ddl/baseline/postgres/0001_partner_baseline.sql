@@ -8,7 +8,7 @@
 -- Application is in initialization state: full DDL lives here; migrations/ is reserved for post-GA changes.
 
 -- baseline source: ddl/baseline/postgres/0001_partner_baseline.sql
--- folded migration: migrations/postgres/0001_partner_core.up.sql
+-- baseline legacy block: migrations/postgres/0001_partner_core.up.sql
 -- sdkwork:migration
 -- id: 0001_partner_core
 -- engine: postgres
@@ -296,7 +296,7 @@ CREATE INDEX IF NOT EXISTS idx_partner_audit_log_tenant
 CREATE INDEX IF NOT EXISTS idx_partner_audit_log_target
     ON partner_audit_log (tenant_id, organization_id, target_type, target_id, id);
 
--- folded migration: migrations/postgres/0001_partner_core.up.sql
+-- baseline legacy block: migrations/postgres/0001_partner_core.up.sql
 -- 0001_partner_core.up.sql
 -- sdkwork:migration
 -- id: 0001_partner_core
@@ -385,7 +385,7 @@ CREATE INDEX IF NOT EXISTS idx_partner_audit_log_tenant
 CREATE INDEX IF NOT EXISTS idx_partner_audit_log_target
     ON partner_audit_log (tenant_id, organization_id, target_type, target_id, id);
 
--- folded migration: migrations/postgres/0001_organization_id_not_null.up.sql
+-- baseline legacy block: migrations/postgres/0001_organization_id_not_null.up.sql
 -- sdkwork:migration
 -- id: 0001_organization_id_not_null
 -- engine: postgres
@@ -573,7 +573,7 @@ CREATE INDEX IF NOT EXISTS idx_partner_deposit_ledger_partner
 
 COMMIT;
 
--- folded migration: migrations/postgres/0002_partner_user_account_nullable.up.sql
+-- baseline legacy block: migrations/postgres/0002_partner_user_account_nullable.up.sql
 -- sdkwork:migration
 -- id: 0002_partner_user_account_nullable
 -- engine: postgres
@@ -596,7 +596,7 @@ ALTER TABLE partner_partner ALTER COLUMN user_account_id DROP NOT NULL;
 
 COMMIT;
 
--- folded migration: migrations/postgres/0003_join_fee_payment_idempotency_key.up.sql
+-- baseline legacy block: migrations/postgres/0003_join_fee_payment_idempotency_key.up.sql
 -- sdkwork:migration
 -- id: 0003_join_fee_payment_idempotency_key
 -- engine: postgres
@@ -623,7 +623,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uk_partner_join_fee_payment_idempotency
 
 COMMIT;
 
--- folded migration: migrations/postgres/0004_partner_level_benefits.up.sql
+-- baseline legacy block: migrations/postgres/0004_partner_level_benefits.up.sql
 -- sdkwork:migration
 -- id: 0004_partner_level_benefits
 -- engine: postgres
@@ -647,7 +647,7 @@ ALTER TABLE partner_level
 
 COMMIT;
 
--- folded migration: migrations/postgres/0005_partner_commission_config_margin.up.sql
+-- baseline legacy block: migrations/postgres/0005_partner_commission_config_margin.up.sql
 -- sdkwork:migration
 -- id: 0005_partner_commission_config_margin
 -- engine: postgres
@@ -671,7 +671,7 @@ ALTER TABLE partner_commission_config
 
 COMMIT;
 
--- folded migration: migrations/postgres/0006_partner_join_apply.up.sql
+-- baseline legacy block: migrations/postgres/0006_partner_join_apply.up.sql
 -- sdkwork:migration
 -- id: 0006_partner_join_apply
 -- engine: postgres
