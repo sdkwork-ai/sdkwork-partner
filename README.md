@@ -46,3 +46,11 @@ cargo test --workspace
 - **触发方式**：宿主（cloudrouter）设置 `SDKWORK_DATABASE_SEED_ON_BOOT=true` 时启动自动执行；独立部署时执行 `pnpm db:seed`（sdkwork-database-cli `seed`）。
 - **幂等与可运营**：种子使用 `ON CONFLICT DO NOTHING`，重复执行或重启不会覆盖运营后续修改的等级、比例与权益；等级/比例/权益均可从管理端「等级与返佣比例」页面调整。
 - **返佣模型**：级差制（differential）+ 利润返佣——客户收益返佣基数 = 客户收益 × 平台毛利率（默认 40%），直接销售伙伴拿满本级提成池，上级按本级与链条已见最高比例的差额提取；任意链条总提成恒等于链条最高比例（相对利润基数，折合收入不超过 12%），平台毛利按构造可控。
+
+<!-- sdkwork:open-source:start -->
+## License
+
+This repository is licensed under `AGPL-3.0-or-later`; see [LICENSE](LICENSE). When a `COMMERCIAL-LICENSE.md` file is present, it governs commercial licensing terms.
+
+SDK integration documentation starts at [sdks/README.md](sdks/README.md). Family-level agent guides live at `sdks/<family>/AGENTS.md` with machine-readable capability indexes at `sdks/<family>/sdk-capabilities.json`.
+<!-- sdkwork:open-source:end -->

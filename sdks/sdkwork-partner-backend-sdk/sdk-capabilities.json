@@ -1,0 +1,636 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.sdk.capabilities",
+  "templateVersion": "1",
+  "sourceFingerprint": "sha256:35337b245a17818d909089a1a7432751213ff8a107cb8db199986719b912c1b4",
+  "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
+  "sdkFamily": "sdkwork-partner-backend-sdk",
+  "sdkName": "sdkwork-partner-backend-sdk",
+  "title": "Partner Backend Sdk",
+  "sdkOwner": "sdkwork-partner",
+  "apiAuthority": "sdkwork-partner-backend-api",
+  "apiPrefix": "/backend/v3/api",
+  "surface": "backend-api",
+  "protocol": "http-openapi",
+  "authModes": [
+    "dual-token"
+  ],
+  "primaryClient": null,
+  "packageName": "@sdkwork/partner-backend-sdk",
+  "languages": [
+    {
+      "language": "typescript",
+      "packageName": "@sdkwork/partner-backend-sdk",
+      "transportPackageName": "sdkwork-partner-backend-sdk-generated-typescript",
+      "workspace": "sdkwork-partner-backend-sdk-typescript",
+      "generatedOutput": "sdkwork-partner-backend-sdk-typescript/generated/server-openapi",
+      "generatedReadme": "sdkwork-partner-backend-sdk-typescript/generated/server-openapi/README.md",
+      "install": "npm install @sdkwork/partner-backend-sdk",
+      "status": "materialized",
+      "version": null
+    }
+  ],
+  "resources": [
+    {
+      "name": "levels.levelsRestoreDefaults",
+      "tag": "levels",
+      "operations": [
+        {
+          "operationId": "levelsRestoreDefaults.create",
+          "callPath": "levels.levelsRestoreDefaults.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/levels/restore_defaults",
+          "auth": "dual-token",
+          "summary": "Restore the commercial default level catalog (seven-tier pyramid)."
+        }
+      ]
+    },
+    {
+      "name": "partners.applications",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "applications.list",
+          "callPath": "partners.applications.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/applications",
+          "auth": "dual-token",
+          "summary": "List partner join applications"
+        },
+        {
+          "operationId": "applications.retrieve",
+          "callPath": "partners.applications.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/applications/{applicationId}",
+          "auth": "dual-token",
+          "summary": "Retrieve a partner join application"
+        },
+        {
+          "operationId": "applications.approve",
+          "callPath": "partners.applications.approve",
+          "action": "approve",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/applications/{applicationId}/approve",
+          "auth": "dual-token",
+          "summary": "Approve a partner join application"
+        },
+        {
+          "operationId": "applications.reject",
+          "callPath": "partners.applications.reject",
+          "action": "reject",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/applications/{applicationId}/reject",
+          "auth": "dual-token",
+          "summary": "Reject a partner join application"
+        }
+      ]
+    },
+    {
+      "name": "partners.auditLogs",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "auditLogs.list",
+          "callPath": "partners.auditLogs.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/audit_logs",
+          "auth": "dual-token",
+          "summary": "List partner admin audit logs"
+        }
+      ]
+    },
+    {
+      "name": "partners.commissionConfig",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "commissionConfig.retrieve",
+          "callPath": "partners.commissionConfig.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/commission_config",
+          "auth": "dual-token",
+          "summary": "Retrieve the commission configuration"
+        },
+        {
+          "operationId": "commissionConfig.update",
+          "callPath": "partners.commissionConfig.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/commission_config",
+          "auth": "dual-token",
+          "summary": "Update the commission configuration"
+        }
+      ]
+    },
+    {
+      "name": "partners.commissionEvents",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "commissionEvents.list",
+          "callPath": "partners.commissionEvents.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/commission_events",
+          "auth": "dual-token",
+          "summary": "List commission revenue events"
+        },
+        {
+          "operationId": "commissionEvents.create",
+          "callPath": "partners.commissionEvents.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/commission_events",
+          "auth": "dual-token",
+          "summary": "Create a manual commission revenue event"
+        }
+      ]
+    },
+    {
+      "name": "partners.customerBindings",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "customerBindings.list",
+          "callPath": "partners.customerBindings.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/customers",
+          "auth": "dual-token",
+          "summary": "List customer bindings across all partners"
+        },
+        {
+          "operationId": "customerBindings.create",
+          "callPath": "partners.customerBindings.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/customers",
+          "auth": "dual-token",
+          "summary": "Bind a customer to a partner"
+        },
+        {
+          "operationId": "customerBindings.delete",
+          "callPath": "partners.customerBindings.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/partners/customers/{bindingId}",
+          "auth": "dual-token",
+          "summary": "Unbind a customer from a partner"
+        }
+      ]
+    },
+    {
+      "name": "partners.joinFeePayments",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "joinFeePayments.create",
+          "callPath": "partners.joinFeePayments.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/{partnerId}/join_fee_payments",
+          "auth": "dual-token",
+          "summary": "Record a join fee payment and trigger ancestor commission"
+        },
+        {
+          "operationId": "joinFeePayments.list",
+          "callPath": "partners.joinFeePayments.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/join_fee_payments",
+          "auth": "dual-token",
+          "summary": "List join fee payments across all partners"
+        }
+      ]
+    },
+    {
+      "name": "partners.ledgerEntries",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "ledgerEntries.list",
+          "callPath": "partners.ledgerEntries.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/ledger",
+          "auth": "dual-token",
+          "summary": "List ledger entries of a partner"
+        },
+        {
+          "operationId": "ledgerEntries.create",
+          "callPath": "partners.ledgerEntries.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/ledger/adjustments",
+          "auth": "dual-token",
+          "summary": "Create a manual ledger adjustment"
+        }
+      ]
+    },
+    {
+      "name": "partners.levels",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "levels.list",
+          "callPath": "partners.levels.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/levels",
+          "auth": "dual-token",
+          "summary": "List partner levels"
+        },
+        {
+          "operationId": "levels.create",
+          "callPath": "partners.levels.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/levels",
+          "auth": "dual-token",
+          "summary": "Create a partner level"
+        },
+        {
+          "operationId": "levels.update",
+          "callPath": "partners.levels.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/levels/{levelId}",
+          "auth": "dual-token",
+          "summary": "Update a partner level"
+        },
+        {
+          "operationId": "levels.delete",
+          "callPath": "partners.levels.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/partners/levels/{levelId}",
+          "auth": "dual-token",
+          "summary": "Delete a partner level"
+        }
+      ]
+    },
+    {
+      "name": "partners.partner",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "partner.list",
+          "callPath": "partners.partner.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners",
+          "auth": "dual-token",
+          "summary": "List partners"
+        },
+        {
+          "operationId": "partner.create",
+          "callPath": "partners.partner.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners",
+          "auth": "dual-token",
+          "summary": "Create a partner"
+        },
+        {
+          "operationId": "partner.retrieve",
+          "callPath": "partners.partner.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}",
+          "auth": "dual-token",
+          "summary": "Retrieve a partner"
+        },
+        {
+          "operationId": "partner.update",
+          "callPath": "partners.partner.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/{partnerId}",
+          "auth": "dual-token",
+          "summary": "Update a partner"
+        }
+      ]
+    },
+    {
+      "name": "partners.partner.agreement",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "partner.agreement.list",
+          "callPath": "partners.partner.agreement.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/agreements",
+          "auth": "dual-token",
+          "summary": "List a partner's agreements"
+        },
+        {
+          "operationId": "partner.agreement.create",
+          "callPath": "partners.partner.agreement.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/{partnerId}/agreements",
+          "auth": "dual-token",
+          "summary": "Create a partner agreement"
+        },
+        {
+          "operationId": "partner.agreement.update",
+          "callPath": "partners.partner.agreement.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/{partnerId}/agreements/{agreementId}",
+          "auth": "dual-token",
+          "summary": "Update a partner agreement"
+        },
+        {
+          "operationId": "partner.agreement.delete",
+          "callPath": "partners.partner.agreement.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/partners/{partnerId}/agreements/{agreementId}",
+          "auth": "dual-token",
+          "summary": "Soft-delete a partner agreement"
+        }
+      ]
+    },
+    {
+      "name": "partners.partner.ancestors",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "partner.ancestors.list",
+          "callPath": "partners.partner.ancestors.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/ancestors",
+          "auth": "dual-token",
+          "summary": "List the partner ancestor chain"
+        }
+      ]
+    },
+    {
+      "name": "partners.partner.deposit",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "partner.deposit.list",
+          "callPath": "partners.partner.deposit.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/deposit_entries",
+          "auth": "dual-token",
+          "summary": "List a partner's deposit entries"
+        },
+        {
+          "operationId": "partner.deposit.create",
+          "callPath": "partners.partner.deposit.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/{partnerId}/deposit_entries",
+          "auth": "dual-token",
+          "summary": "Create a deposit entry"
+        },
+        {
+          "operationId": "partner.deposit.update",
+          "callPath": "partners.partner.deposit.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/{partnerId}/deposit_entries/{entryId}",
+          "auth": "dual-token",
+          "summary": "Update a PENDING deposit entry"
+        },
+        {
+          "operationId": "partner.deposit.retrieve",
+          "callPath": "partners.partner.deposit.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/deposit_balance",
+          "auth": "dual-token",
+          "summary": "Read a partner deposit balance"
+        }
+      ]
+    },
+    {
+      "name": "partners.partner.territory",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "partner.territory.list",
+          "callPath": "partners.partner.territory.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/territories",
+          "auth": "dual-token",
+          "summary": "List a partner's territory authorizations"
+        },
+        {
+          "operationId": "partner.territory.create",
+          "callPath": "partners.partner.territory.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/{partnerId}/territories",
+          "auth": "dual-token",
+          "summary": "Grant a territory authorization"
+        },
+        {
+          "operationId": "partner.territory.update",
+          "callPath": "partners.partner.territory.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/{partnerId}/territories/{territoryId}",
+          "auth": "dual-token",
+          "summary": "Update a territory authorization"
+        },
+        {
+          "operationId": "partner.territory.delete",
+          "callPath": "partners.partner.territory.delete",
+          "action": "delete",
+          "httpMethod": "DELETE",
+          "path": "/backend/v3/api/partners/{partnerId}/territories/{territoryId}",
+          "auth": "dual-token",
+          "summary": "Revoke a territory authorization"
+        }
+      ]
+    },
+    {
+      "name": "partners.partner.tree",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "partner.tree.list",
+          "callPath": "partners.partner.tree.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/tree",
+          "auth": "dual-token",
+          "summary": "List the partner descendant tree"
+        }
+      ]
+    },
+    {
+      "name": "partners.settlements",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "settlements.run",
+          "callPath": "partners.settlements.run",
+          "action": "run",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/settlements/run",
+          "auth": "dual-token",
+          "summary": "Run commission settlement for pending events"
+        },
+        {
+          "operationId": "settlements.list",
+          "callPath": "partners.settlements.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/settlements",
+          "auth": "dual-token",
+          "summary": "List commission settlements"
+        }
+      ]
+    },
+    {
+      "name": "partners.stats",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "stats.list",
+          "callPath": "partners.stats.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/stats",
+          "auth": "dual-token",
+          "summary": "List partner stats snapshots"
+        },
+        {
+          "operationId": "stats.retrieve",
+          "callPath": "partners.stats.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/{partnerId}/stats",
+          "auth": "dual-token",
+          "summary": "Retrieve a partner's aggregated stats"
+        }
+      ]
+    },
+    {
+      "name": "partners.statsOverview",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "statsOverview.list",
+          "callPath": "partners.statsOverview.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/stats/overview",
+          "auth": "dual-token",
+          "summary": "Retrieve partner stats overview"
+        }
+      ]
+    },
+    {
+      "name": "partners.userAccount",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "userAccount.create",
+          "callPath": "partners.userAccount.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/{partnerId}/user_account",
+          "auth": "dual-token",
+          "summary": "Bind an IAM user account to a partner"
+        }
+      ]
+    },
+    {
+      "name": "partners.withdrawalPayments",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "withdrawalPayments.update",
+          "callPath": "partners.withdrawalPayments.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/withdrawals/{withdrawalId}/pay",
+          "auth": "dual-token",
+          "summary": "Mark an approved withdrawal as paid"
+        }
+      ]
+    },
+    {
+      "name": "partners.withdrawalReviews",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "withdrawalReviews.update",
+          "callPath": "partners.withdrawalReviews.update",
+          "action": "update",
+          "httpMethod": "PATCH",
+          "path": "/backend/v3/api/partners/withdrawals/{withdrawalId}/review",
+          "auth": "dual-token",
+          "summary": "Approve or reject a withdrawal request"
+        }
+      ]
+    },
+    {
+      "name": "partners.withdrawals",
+      "tag": "partners",
+      "operations": [
+        {
+          "operationId": "withdrawals.list",
+          "callPath": "partners.withdrawals.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/backend/v3/api/partners/withdrawals",
+          "auth": "dual-token",
+          "summary": "List withdrawal requests"
+        },
+        {
+          "operationId": "withdrawals.create",
+          "callPath": "partners.withdrawals.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/backend/v3/api/partners/withdrawals",
+          "auth": "dual-token",
+          "summary": "Create a withdrawal request"
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "capabilities": "sdk-capabilities.json",
+    "skill": "skills/partner-backend-sdk-integration/SKILL.md",
+    "repoIndex": "sdks/README.md",
+    "generatedReadmes": [
+      "sdkwork-partner-backend-sdk-typescript/generated/server-openapi/README.md"
+    ]
+  },
+  "regenerate": {
+    "generate": null,
+    "syncDocs": "node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .",
+    "checkDocs": "node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .",
+    "verify": []
+  },
+  "constraints": [
+    "no-raw-http-for-missing-methods",
+    "no-generated-output-edits",
+    "no-local-dto-forks",
+    "no-manual-auth-headers",
+    "no-tenant-selector-parameters",
+    "no-client-generated-trace-id",
+    "no-dependency-api-regeneration",
+    "no-backend-sdk-outside-backend-admin",
+    "no-hardcoded-credentials"
+  ]
+}

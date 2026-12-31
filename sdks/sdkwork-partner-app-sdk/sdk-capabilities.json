@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "kind": "sdkwork.sdk.capabilities",
+  "templateVersion": "1",
+  "sourceFingerprint": "sha256:aa79f8fdba38d05be17a5ae371970fc243cade718ef02eaa78a0d439e23c40b9",
+  "generatedBy": "sdkwork-specs/tools/sync-sdk-docs.mjs",
+  "sdkFamily": "sdkwork-partner-app-sdk",
+  "sdkName": "sdkwork-partner-app-sdk",
+  "title": "Partner App Sdk",
+  "sdkOwner": "sdkwork-partner",
+  "apiAuthority": "sdkwork-partner-app-api",
+  "apiPrefix": "/app/v3/api",
+  "surface": "app-api",
+  "protocol": "http-openapi",
+  "authModes": [
+    "anonymous",
+    "dual-token"
+  ],
+  "primaryClient": null,
+  "packageName": "@sdkwork/partner-app-sdk",
+  "languages": [
+    {
+      "language": "typescript",
+      "packageName": "@sdkwork/partner-app-sdk",
+      "transportPackageName": "sdkwork-partner-app-sdk-generated-typescript",
+      "workspace": "sdkwork-partner-app-sdk-typescript",
+      "generatedOutput": "sdkwork-partner-app-sdk-typescript/generated/server-openapi",
+      "generatedReadme": "sdkwork-partner-app-sdk-typescript/generated/server-openapi/README.md",
+      "install": "npm install @sdkwork/partner-app-sdk",
+      "status": "materialized",
+      "version": null
+    }
+  ],
+  "resources": [
+    {
+      "name": "center.partnerCenter",
+      "tag": "center",
+      "operations": [
+        {
+          "operationId": "partnerCenter.retrieve",
+          "callPath": "center.partnerCenter.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/partner_center",
+          "auth": "dual-token",
+          "summary": "Retrieve my distribution centre overview"
+        }
+      ]
+    },
+    {
+      "name": "center.partnerCenter.commissionRecords",
+      "tag": "center",
+      "operations": [
+        {
+          "operationId": "partnerCenter.commissionRecords.list",
+          "callPath": "center.partnerCenter.commissionRecords.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/partner_center/commissions",
+          "auth": "dual-token",
+          "summary": "List my commission records"
+        }
+      ]
+    },
+    {
+      "name": "center.partnerCenter.customerBindings",
+      "tag": "center",
+      "operations": [
+        {
+          "operationId": "partnerCenter.customerBindings.create",
+          "callPath": "center.partnerCenter.customerBindings.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/partner_center/customer_bindings",
+          "auth": "dual-token",
+          "summary": "Bind the signed-in buyer to a distributor by invite code"
+        }
+      ]
+    },
+    {
+      "name": "center.partnerCenter.team",
+      "tag": "center",
+      "operations": [
+        {
+          "operationId": "partnerCenter.team.list",
+          "callPath": "center.partnerCenter.team.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/partner_center/team",
+          "auth": "dual-token",
+          "summary": "List my team with per-member earnings"
+        }
+      ]
+    },
+    {
+      "name": "center.partnerCenter.withdrawals",
+      "tag": "center",
+      "operations": [
+        {
+          "operationId": "partnerCenter.withdrawals.list",
+          "callPath": "center.partnerCenter.withdrawals.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/partner_center/withdrawals",
+          "auth": "dual-token",
+          "summary": "List my withdrawals"
+        },
+        {
+          "operationId": "partnerCenter.withdrawals.create",
+          "callPath": "center.partnerCenter.withdrawals.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/partner_center/withdrawals",
+          "auth": "dual-token",
+          "summary": "Apply for a withdrawal"
+        }
+      ]
+    },
+    {
+      "name": "join.partnerJoin",
+      "tag": "join",
+      "operations": [
+        {
+          "operationId": "partnerJoin.retrieve",
+          "callPath": "join.partnerJoin.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/partner_join",
+          "auth": "anonymous",
+          "summary": "Retrieve partner program catalog"
+        }
+      ]
+    },
+    {
+      "name": "join.partnerJoin.application",
+      "tag": "join",
+      "operations": [
+        {
+          "operationId": "partnerJoin.application.create",
+          "callPath": "join.partnerJoin.application.create",
+          "action": "create",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/partner_join/applications",
+          "auth": "dual-token",
+          "summary": "Submit a partner join application"
+        },
+        {
+          "operationId": "partnerJoin.application.list",
+          "callPath": "join.partnerJoin.application.list",
+          "action": "list",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/partner_join/applications/mine",
+          "auth": "dual-token",
+          "summary": "List my join applications"
+        },
+        {
+          "operationId": "partnerJoin.application.cancel",
+          "callPath": "join.partnerJoin.application.cancel",
+          "action": "cancel",
+          "httpMethod": "POST",
+          "path": "/app/v3/api/partner_join/applications/{applicationId}/cancel",
+          "auth": "dual-token",
+          "summary": "Cancel my join application"
+        }
+      ]
+    },
+    {
+      "name": "join.partnerJoin.inviteCode",
+      "tag": "join",
+      "operations": [
+        {
+          "operationId": "partnerJoin.inviteCode.retrieve",
+          "callPath": "join.partnerJoin.inviteCode.retrieve",
+          "action": "retrieve",
+          "httpMethod": "GET",
+          "path": "/app/v3/api/partner_join/invite_codes/{code}",
+          "auth": "anonymous",
+          "summary": "Validate an invite code"
+        }
+      ]
+    }
+  ],
+  "dependencies": [],
+  "docs": {
+    "readme": "README.md",
+    "agents": "AGENTS.md",
+    "capabilities": "sdk-capabilities.json",
+    "skill": "skills/partner-app-sdk-integration/SKILL.md",
+    "repoIndex": "sdks/README.md",
+    "generatedReadmes": [
+      "sdkwork-partner-app-sdk-typescript/generated/server-openapi/README.md"
+    ]
+  },
+  "regenerate": {
+    "generate": null,
+    "syncDocs": "node ../sdkwork-specs/tools/sync-sdk-docs.mjs --repo .",
+    "checkDocs": "node ../sdkwork-specs/tools/check-sdk-docs-standard.mjs --repo .",
+    "verify": []
+  },
+  "constraints": [
+    "no-raw-http-for-missing-methods",
+    "no-generated-output-edits",
+    "no-local-dto-forks",
+    "no-manual-auth-headers",
+    "no-tenant-selector-parameters",
+    "no-client-generated-trace-id",
+    "no-dependency-api-regeneration",
+    "no-backend-sdk-outside-backend-admin",
+    "no-hardcoded-credentials"
+  ]
+}
