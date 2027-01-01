@@ -12,7 +12,7 @@
     "identifiers": {
       "packageName": null,
       "bundleId": null,
-      "desktopAppId": "com.sdkwork.sdkwork.partner.pc.desktop",
+      "desktopAppId": "com.sdkwork.partner",
       "containerImage": "registry.sdkwork.com/apps/sdkwork-partner-pc"
     },
     "officialWebsiteUrl": "https://sdkwork.com/apps/sdkwork-partner-pc"
